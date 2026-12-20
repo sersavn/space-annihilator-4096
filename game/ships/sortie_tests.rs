@@ -1,4 +1,4 @@
-use crate::sortie::{Sortie, SIDE_SPEED};
+use crate::sortie::Sortie;
 use glam::{DQuat, DVec3};
 use std::f64::consts::FRAC_PI_2;
 use std::time::Duration;
@@ -27,11 +27,7 @@ fn roll_holds_and_rotates_temporary_lateral_thrust() {
     s.advance(1., 0, 0, 1);
     let bank = s.pose().attitude.quaternion();
     s.advance(1., 0, 1, 0);
-    assert!(s
-        .pose()
-        .velocity
-        .0
-        .abs_diff_eq(DVec3::Y * SIDE_SPEED, 1e-10));
+    assert!(s.pose().velocity.0.abs_diff_eq(DVec3::Y * 5.0, 1e-10));
     s.advance(1., 0, 0, 0);
     assert_eq!(s.speed(), 0.);
     assert_eq!(s.pose().attitude.quaternion(), bank);
@@ -149,4 +145,79 @@ fn rolling_keeps_mass_centre_on_its_inertial_path() {
         assert!(s.pose().centre.0.abs_diff_eq(expected, 1e-10));
         assert!((s.pose().attitude.quaternion() * DVec3::NEG_Z).abs_diff_eq(forward, 1e-10));
     }
+}
+
+#[test]
+fn render_interpolation_uses_last_tick_and_live_mouse() {
+    let mut flight = Sortie::launch(1., 6.).unwrap();
+    assert_eq!(flight.frame(true).ship.centre, flight.pose().centre);
+    flight.advance(0.075, 1, 0, 1); // four ticks and a half
+    let actual = flight.pose();
+    let frame = flight.frame(true);
+    let z = |tick: f64| -3. * (tick / 60.).powi(2);
+    assert!((frame.ship.centre.0.z - (z(3.) + z(4.)) / 2.).abs() < 1e-12);
+    assert_eq!(flight.frame(false).ship.centre, actual.centre);
+    let bank = DQuat::from_rotation_z(3.5 * FRAC_PI_2 / 60.);
+    assert!(frame.ship.attitude.quaternion().abs_diff_eq(bank, 1e-10));
+    assert_eq!(flight.pose().attitude, actual.attitude);
+    assert_eq!(flight.pose().centre, actual.centre);
+    flight.steer(0.2, 0.);
+    let turned = bank * DQuat::from_rotation_y(-0.2);
+    assert!(flight
+        .frame(true)
+        .ship
+        .attitude
+        .quaternion()
+        .abs_diff_eq(turned, 1e-10));
+    flight.advance(0.005, 0, 0, 0);
+    assert_eq!(flight.pose().centre, actual.centre);
+    assert!(flight.frame(true).ship.centre.0.z < frame.ship.centre.0.z);
+}
+
+#[test]
+fn fleet_includes_one_independent_pilot() {
+    for count in [16, 64, 256, 1024, 4096] {
+        let mut trial = Sortie::at_scale(1., 6., &[[0.; 3]], 0, Default::default(), count).unwrap();
+        assert_eq!(trial.world().snapshot().len(), count);
+        assert_eq!(trial.speed(), 100.);
+        assert_eq!(trial.target(), 100.);
+        let bytes = trial.storage_bytes();
+        let mut xyz = vec![0.; 7 * (count - 1)];
+        trial.fleet_frames(true, &mut xyz).unwrap();
+        let unique = xyz
+            .as_chunks::<7>()
+            .0
+            .iter()
+            .map(|v| [v[0] as i32, v[1] as i32, v[2] as i32])
+            .collect::<std::collections::HashSet<_>>();
+        assert_eq!(unique.len(), count - 1);
+        assert!(!unique.contains(&[0; 3]));
+        trial.advance(0.02, -1, 0, 0);
+        assert!(trial.speed() < 100.);
+        assert!(trial.world().snapshot()[1..]
+            .iter()
+            .all(|s| s.pose.velocity.0 == DVec3::NEG_Z * 100.));
+        assert_eq!(trial.storage_bytes(), bytes);
+        assert!(trial.fleet_frames(false, &mut []).is_err());
+    }
+}
+
+#[test]
+fn convoy_crosses_seam_without_render_jump() {
+    let mut trial = Sortie::at_scale(1., 6., &[[0.; 3]], 0, Default::default(), 16).unwrap();
+    let mut xyz = [0.; 105];
+    trial.fleet_frames(true, &mut xyz).unwrap();
+    let before = xyz;
+    for _ in 0..150 {
+        trial.advance(1., 0, 0, 0);
+    }
+    for _ in 0..4 {
+        trial.advance(0.019, 0, 0, 0);
+        assert!(trial.frame(true).ship.centre.0.z.abs() > 14980.);
+        assert!(trial.position()[2].abs() <= 15000.);
+        trial.fleet_frames(true, &mut xyz).unwrap();
+        assert!(xyz.iter().zip(before).all(|(x, y)| (x - y).abs() < 1e-4));
+    }
+    assert!(trial.position()[2] > 0.);
+    assert_eq!(trial.speed(), 100.);
 }

@@ -1,11 +1,13 @@
 //! One ship's local roster. Seat occupancy and helm authority derive from place.
+use crate::deck::Deck;
 use glam::DVec3;
 use space_core::{
     coordinates::{LocalOffset, LocalVelocity, Orientation, Ship, Transform, World},
     entity::Id,
     movement::Pose,
-    timing::HZ,
+    timing::TickRate,
 };
+use std::sync::Arc;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Hull {}
@@ -38,15 +40,14 @@ pub enum ControlMode {
     OnFoot,
 }
 
-pub struct Interior {
-    ship: ShipId,
-    seats: Vec<LocalOffset>,
+#[derive(Clone)]
+pub(crate) struct SeatPlan {
+    seats: Arc<[LocalOffset]>,
     helm: SeatId,
-    places: Vec<Place>,
 }
 
-impl Interior {
-    pub fn new(ship: ShipId, seats: Vec<LocalOffset>, helm: SeatId) -> Result<Self, String> {
+impl SeatPlan {
+    pub(crate) fn new(seats: Vec<LocalOffset>, helm: SeatId) -> Result<Self, String> {
         if helm.index() >= seats.len()
             || seats
                 .iter()
@@ -56,11 +57,61 @@ impl Interior {
             return Err("Invalid helm or seat geometry".into());
         }
         Ok(Self {
-            ship,
-            seats,
+            seats: seats.into(),
             helm,
-            places: vec![],
         })
+    }
+    pub(crate) fn helm_anchor(&self) -> LocalOffset {
+        self.seats[self.helm.index()]
+    }
+    pub(crate) fn storage_bytes(&self) -> usize {
+        std::mem::size_of_val(&*self.seats)
+    }
+}
+
+pub struct Interior {
+    ship: ShipId,
+    plan: SeatPlan,
+    places: Vec<Option<Place>>,
+    deck: Option<Deck>,
+}
+
+impl Interior {
+    pub fn new(ship: ShipId, seats: Vec<LocalOffset>, helm: SeatId) -> Result<Self, String> {
+        Ok(Self::from_plan(ship, SeatPlan::new(seats, helm)?))
+    }
+    pub(crate) fn from_plan(ship: ShipId, plan: SeatPlan) -> Self {
+        Self {
+            ship,
+            plan,
+            places: vec![],
+            deck: None,
+        }
+    }
+    pub(crate) fn board_seat(&mut self, id: SeatId) -> Option<CharacterId> {
+        self.plan.seats.get(id.index())?;
+        let seat = Some(Place::Seated(id));
+        if self.places.contains(&seat) {
+            return None;
+        }
+        let id = CharacterId::new(self.places.len());
+        self.places.push(seat);
+        Some(id)
+    }
+
+    pub(crate) fn attach(&mut self, deck: Deck) {
+        debug_assert!(self.deck.is_none());
+        self.deck = Some(deck);
+    }
+
+    pub(crate) fn deck(&self) -> Option<&Deck> {
+        self.deck.as_ref()
+    }
+    pub(crate) fn deck_mut(&mut self) -> Option<&mut Deck> {
+        self.deck.as_mut()
+    }
+    pub(crate) fn roster_bytes(&self) -> usize {
+        self.places.capacity() * size_of::<Option<Place>>()
     }
 
     pub fn ship(&self) -> ShipId {
@@ -72,38 +123,52 @@ impl Interior {
             return None;
         }
         let id = CharacterId::new(self.places.len());
-        self.places.push(Place::OnDeck(at));
+        self.places.push(Some(Place::OnDeck(at)));
         Some(id)
     }
 
+    pub(crate) fn remove(&mut self, id: CharacterId) {
+        self.places[id.index()] = None;
+    }
+
     pub fn place(&self, id: CharacterId) -> Option<Place> {
-        self.places.get(id.index()).copied()
+        self.places.get(id.index()).copied().flatten()
     }
 
     pub fn mode(&self, id: CharacterId) -> Option<ControlMode> {
         Some(match self.place(id)? {
-            Place::Seated(s) if s == self.helm => ControlMode::Helm,
+            Place::Seated(s) if s == self.plan.helm => ControlMode::Helm,
             Place::Seated(_) => ControlMode::Passenger,
             Place::OnDeck(_) => ControlMode::OnFoot,
         })
     }
 
-    pub fn sit(&mut self, id: CharacterId, seat: SeatId) -> bool {
+    pub(crate) fn helm_anchor(&self) -> LocalOffset {
+        self.plan.helm_anchor()
+    }
+    pub fn helm(&self) -> SeatId {
+        self.plan.helm
+    }
+
+    pub fn can_sit(&self, id: CharacterId, seat: SeatId) -> bool {
         let Some(Place::OnDeck(at)) = self.place(id) else {
             return false;
         };
-        let Some(anchor) = self.seats.get(seat.index()) else {
+        let Some(anchor) = self.plan.seats.get(seat.index()) else {
             return false;
         };
         // Original nearbySeat thresholds in half-metre cells.
         let delta = at.0 - anchor.0;
-        if delta.length() >= 0.8
-            || delta.y.abs() > 0.5
-            || self.places.contains(&Place::Seated(seat))
-        {
+        delta.length() < 0.8
+            && delta.y.abs() <= 0.5
+            && !self.places.contains(&Some(Place::Seated(seat)))
+    }
+
+    pub fn sit(&mut self, id: CharacterId, seat: SeatId) -> bool {
+        if !self.can_sit(id, seat) {
             return false;
         }
-        self.places[id.index()] = Place::Seated(seat);
+        self.places[id.index()] = Some(Place::Seated(seat));
         true
     }
 
@@ -111,21 +176,27 @@ impl Interior {
         let Some(Place::Seated(seat)) = self.place(id) else {
             return false;
         };
-        self.places[id.index()] = Place::OnDeck(self.seats[seat.index()]);
+        self.places[id.index()] = Some(Place::OnDeck(self.plan.seats[seat.index()]));
         true
     }
 
     pub fn anchor(&self, id: CharacterId) -> Option<LocalOffset> {
         Some(match self.place(id)? {
-            Place::Seated(seat) => self.seats[seat.index()],
+            Place::Seated(seat) => self.plan.seats[seat.index()],
             Place::OnDeck(at) => at,
         })
     }
 
+    pub(crate) fn land(&mut self, id: CharacterId, dest: LocalOffset) {
+        if let Some(Some(Place::OnDeck(at))) = self.places.get_mut(id.index()) {
+            *at = dest;
+        }
+    }
+
     /// One fixed step of deck-relative motion. Caller supplies resolved velocity.
-    pub(crate) fn step(&mut self, id: CharacterId, velocity: LocalVelocity) {
-        if let Some(Place::OnDeck(at)) = self.places.get_mut(id.index()) {
-            let next = at.0 + velocity.0 / HZ as f64;
+    pub(crate) fn step(&mut self, id: CharacterId, velocity: LocalVelocity, rate: TickRate) {
+        if let Some(Some(Place::OnDeck(at))) = self.places.get_mut(id.index()) {
+            let next = at.0 + velocity.0 / rate.hz() as f64;
             if next.is_finite() {
                 at.0 = next;
             }

@@ -6,7 +6,7 @@ tick_rate_hz = 60
 seed = 42
 
 [control]
-max_players = 4096 # 0 для чистого AI, не больше ships
+max_players = 4096 # 0 для чистого AI, включая пассажиров в общий лимит
 vacant_ship = "ai"
 disconnect = "ai"
 

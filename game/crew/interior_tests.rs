@@ -71,3 +71,32 @@ fn camera_follows_ship_without_deck_drift() {
         assert_eq!(flight.pose().attitude, ship.attitude);
     }
 }
+
+#[test]
+fn fixed_deck_bounds_diagonal_motion_and_rejects_invalid_inputs() {
+    let mut s = Sortie::launch(1., 6.).unwrap();
+    let mut cells = Vec::new();
+    for x in -5..=5 {
+        for z in -5..=5 {
+            cells.extend_from_slice(&[x as f64 / 2., -0.25, z as f64 / 2., 0.]);
+        }
+    }
+    assert!(s.install_deck(&[0., -0.25, 0., f64::NAN]).is_err());
+    assert!(s
+        .install_deck(&[0., -0.25, 0., 0., 0., 1.25, 0., 0.])
+        .is_err());
+    s.install_deck(&cells).unwrap();
+    assert!(s.install_deck(&cells).is_err());
+    assert!(s.toggle_helm());
+    s.look_or_steer(f64::NAN, 0.);
+    s.advance(1., 1, 1, 1);
+    assert!((s.anchor().0.length() - 1.8).abs() < 1e-10);
+    let before = s.anchor();
+    s.advance_deck(1., LocalVelocity(DVec3::NAN));
+    assert_eq!(s.anchor(), before);
+    s.advance_deck(1., LocalVelocity(DVec3::Y));
+    assert_eq!(s.anchor(), before);
+    s.advance(1., 1, 1, 0);
+    assert!(s.anchor().0.x <= 2.75 && s.anchor().0.z >= -2.75);
+    assert_eq!(s.speed(), 0.);
+}

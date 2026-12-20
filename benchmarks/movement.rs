@@ -34,6 +34,7 @@ fn main() {
     );
     measure_helm(false);
     measure_helm(true);
+    measure_worlds();
 }
 
 // Batch short ticks to keep the timer overhead below the control work.
@@ -66,4 +67,28 @@ fn measure_helm(pilot: bool) {
     }
     samples.sort_unstable_by(f64::total_cmp);
     println!("helm {name} {} {}", samples[49], samples[94]);
+}
+
+fn measure_worlds() {
+    use space_game::formation::{Formation, SIZES};
+    for count in SIZES {
+        let mut trial = Formation::new(count).unwrap();
+        let bytes = trial.storage_bytes();
+        for _ in 0..120 {
+            trial.step();
+        }
+        let mut times = [0.; 600];
+        for t in &mut times {
+            let start = Instant::now();
+            trial.step();
+            *t = start.elapsed().as_secs_f64() * 1000.;
+        }
+        times.sort_unstable_by(f64::total_cmp);
+        assert!(trial.verify(720));
+        assert_eq!(trial.storage_bytes(), bytes);
+        println!(
+            "world3d {count} {} {} {} {bytes}",
+            times[299], times[569], times[593]
+        );
+    }
 }
