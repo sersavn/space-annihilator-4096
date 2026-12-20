@@ -2,10 +2,8 @@
 use crate::{
     coordinates::{Orientation, WorldPosition, WorldVelocity},
     inertia::{Drive, Inertia},
-    timing::HZ,
+    timing::TickRate,
 };
-
-const DT: f64 = 1. / HZ as f64;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub enum Throttle {
@@ -55,6 +53,18 @@ impl Body {
         })
     }
 
+    pub fn with_velocity(mut self, velocity: WorldVelocity) -> Result<Self, String> {
+        if !velocity.0.is_finite() {
+            return Err("Invalid initial velocity".into());
+        }
+        self.motion = Inertia::cruising(velocity);
+        Ok(self)
+    }
+
+    pub fn wrap(&mut self, side: f64) {
+        self.centre = self.centre.periodic(side);
+    }
+
     pub fn pose(&self) -> Pose {
         Pose {
             centre: self.centre,
@@ -72,7 +82,12 @@ impl Body {
     }
 
     pub fn step(&mut self, input: MotionCommand) {
-        self.attitude.roll(input.roll_rad_per_sec * DT);
+        self.step_at(input, TickRate::default());
+    }
+
+    pub fn step_at(&mut self, input: MotionCommand, rate: TickRate) {
+        let dt = rate.seconds();
+        self.attitude.roll(input.roll_rad_per_sec * dt);
         let drive = match input.throttle {
             Throttle::Burn => Drive::Burn(self.attitude.forward()),
             Throttle::Brake => Drive::Brake,
@@ -85,8 +100,8 @@ impl Body {
         };
         let before = self.motion.velocity();
         self.motion
-            .apply(drive, self.attitude.lateral(side), self.acceleration * DT);
-        self.centre.integrate(before, self.motion.velocity(), DT);
+            .apply(drive, self.attitude.lateral(side), self.acceleration * dt);
+        self.centre.integrate(before, self.motion.velocity(), dt);
     }
 }
 
@@ -100,7 +115,7 @@ fn attachment_rotates_around_translated_centre() {
         roll_rad_per_sec: std::f64::consts::FRAC_PI_2,
         ..Default::default()
     };
-    for _ in 0..HZ {
+    for _ in 0..crate::timing::HZ {
         body.step(input);
     }
     let pose = body.pose();

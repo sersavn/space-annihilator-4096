@@ -15,6 +15,13 @@ pub(crate) struct Inertia {
 }
 
 impl Inertia {
+    pub(crate) fn cruising(velocity: WorldVelocity) -> Self {
+        Self {
+            cruise: velocity.0,
+            ..Self::default()
+        }
+    }
+
     pub(crate) fn target(&self) -> f64 {
         self.cruise.length()
     }

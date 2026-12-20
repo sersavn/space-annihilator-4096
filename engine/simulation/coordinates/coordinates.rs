@@ -29,7 +29,11 @@ impl Orientation {
         WorldPosition(centre.0 + self.0 * offset.0)
     }
 
-    pub(crate) fn turn(&mut self, right: f64, up: f64) {
+    pub fn interpolate(self, next: Self, alpha: f64) -> Self {
+        Self(self.0.slerp(next.0, alpha).normalize())
+    }
+
+    pub fn turn(&mut self, right: f64, up: f64) {
         if right.is_finite() && up.is_finite() {
             self.0 =
                 (self.0 * DQuat::from_rotation_y(-right) * DQuat::from_rotation_x(up)).normalize();
@@ -51,6 +55,11 @@ impl Orientation {
 }
 
 impl WorldPosition {
+    /// Nearest periodic image around zero, in a cube with positive finite side.
+    pub fn periodic(self, side: f64) -> Self {
+        Self(self.0 - (self.0 / side + 0.5).floor() * side)
+    }
+
     pub(crate) fn integrate(&mut self, before: WorldVelocity, after: WorldVelocity, dt: f64) {
         self.0 += (before.0 + after.0) * (dt / 2.);
     }
