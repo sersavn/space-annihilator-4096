@@ -10,7 +10,7 @@ import { readTap } from "../model.mjs";
 const folder="reports/quality/regressions";
 const [id,file,name]=process.argv.slice(2);
 if (!/^[a-z0-9][a-z0-9_-]{0,60}$/.test(id??"") ||
-    !/^((reference|quality-kit)\/[\w-]+\.test\.mjs|(?:(?:engine|game|presentation)\/)?src\/\w+\.rs)$/.test(file??"") || !name)
+    !/^((reference|quality-kit|tests)\/[\w-]+\.test\.mjs|(?:engine|game)\/(?:\w+\/)*\w+\.rs)$/.test(file??"") || !name)
   throw Error('Usage: npm run quality:regression -- bug-id reference/decisions.test.mjs "exact test title"');
 const target=folder+"/"+id+".json";
 const before=existsSync(target)?JSON.parse(readFileSync(target,"utf8")):null;

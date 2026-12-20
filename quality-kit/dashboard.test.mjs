@@ -18,7 +18,7 @@ test('Rust boundaries, host clock and World fields',()=>{
     const src='use space_view::{render::Renderer as View}; struct World {pub(crate) tick:u64}\nfn f(){std::time::Instant::now();} // wgpu::Device'
     writeFileSync(file,src)
     const facts=scanRust([file])
-    const name='game/src/simulation.rs', other='presentation/src/render.rs'
+    const name='game/ships/simulation.rs', other='engine/presentation/rendering/render.rs'
     const result=rustAnalysis(new Map([[name,src],[other,'']]),new Map([[name,facts.get(file)],[other,[]]]))
     assert.deepEqual(result.issues.map(i=>i.rule).sort(),['boundary','exposed','host-api'])
     assert.equal(result.edges[0].to,other)
@@ -51,7 +51,7 @@ test('a reviewer must be independent of the author',()=>{
 })
 
 test('Rust regression evidence requires a unique unchanged test body',()=>{
-  const hash=bodies=>testHash(sourceMap({edges:[],testSources:{'engine/src/timing/ticks':bodies}}),'engine/src/timing.rs','timing::ticks')
+  const hash=bodies=>testHash(sourceMap({edges:[],testSources:{'engine/core/time/timing/ticks':bodies}}),'engine/core/time/timing.rs','timing::ticks')
   const body='fn ticks(){ assert_eq!(clock(),60); }'
   assert.ok(hash([body]))
   assert.notEqual(hash([body]),hash([body.replace('60','30')]))
@@ -127,7 +127,7 @@ test('Flight and Crew must exist with private fields, snapshots can be public',(
       'struct Sortie {pub(crate) motion:Inertia}', 'struct Inertia {pub cruise:DVec3}']
     files.forEach((file,i)=>writeFileSync(file,src[i]))
     const facts=scanRust(files)
-    const paths=['game/src/flight.rs','game/src/crew.rs','game/src/sortie.rs','engine/src/inertia.rs']
+    const paths=['game/ships/flight.rs','game/crew/crew.rs','game/ships/sortie.rs','engine/simulation/physics/inertia.rs']
     const scan=()=>rustAnalysis(new Map(paths.map((p,i)=>[p,src[i]])),new Map(paths.map((p,i)=>[p,facts.get(files[i])])))
     assert.deepEqual(scan().issues.map(i=>[i.rule,i.detail]),[['exposed','Flight'],['exposed','Crew'],
       ['exposed','Sortie'],['exposed','Inertia']])

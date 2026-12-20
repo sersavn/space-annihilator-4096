@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Annihilator · Движение флота</title>
+<link rel="icon" href="data:,">
 <style>
 * {box-sizing:border-box}
 body {margin:0;background:#030811;color:#e4edf1;font:14px Inter,Arial,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh}
@@ -45,5 +46,6 @@ a:hover {text-decoration:underline}
 <nav><button id="pause">Пауза</button><button id="out" aria-label="Отдалить">−</button>
 <button id="reset" aria-label="Общий план">1.0×</button><button id="in" aria-label="Приблизить">+</button></nav>
 </footer>
-<script type="module" src="./viewer.js"></script>
+<script type="importmap">{"imports":{"engine":"./engine.js"}}</script>
+<script type="module" src="./engine/platform/browser/viewer.js"></script>
 </html>

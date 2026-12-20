@@ -2,11 +2,20 @@
 set -eu
 cargo build --locked --release --target wasm32-unknown-unknown --lib
 bindgen=${WASM_BINDGEN:-wasm-bindgen}
-"$bindgen" --target web --out-dir dist --out-name engine \
+out=${WEB_DIST:-dist}
+"$bindgen" --target web --out-dir "$out" --out-name engine \
     target/wasm32-unknown-unknown/release/annihilator_engine.wasm
-cp web/index.html web/viewer.js dist/
-mkdir -p dist/assets/ships dist/vendor
-cp assets/ships/*.json dist/assets/ships/
-cp -R web/hangar dist/
-cp node_modules/three/build/three.core.js node_modules/three/build/three.module.js dist/vendor/
-cp node_modules/three/examples/jsm/controls/OrbitControls.js node_modules/three/LICENSE dist/vendor/
+mkdir -p "$out/assets/ships" "$out/vendor" "$out/hangar"
+cp web/index.html "$out/"
+cp assets/ships/*.json "$out/assets/ships/"
+cp web/hangar/index.html web/hangar/style.css "$out/hangar/"
+for folder in engine/platform/browser engine/platform/input engine/presentation/* game/ships; do
+    for asset in "$folder"/*.js "$folder"/*.mjs "$folder"/*.json; do
+        if [ -f "$asset" ]; then
+            mkdir -p "$out/$folder"
+            cp "$asset" "$out/$folder/"
+        fi
+    done
+done
+cp node_modules/three/build/three.core.js node_modules/three/build/three.module.js "$out/vendor/"
+cp node_modules/three/examples/jsm/controls/OrbitControls.js node_modules/three/LICENSE "$out/vendor/"

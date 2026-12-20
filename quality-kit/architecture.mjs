@@ -31,23 +31,40 @@ export function scanRust(paths) {
   return facts
 }
 
-// Each workspace crate has a flat module tree. Resolve a local name only
-// within its own crate. Cross-crate re-exports fall back to the public facade.
-const roots = new Map([
-  ['annihilator_engine','src'], ['space_core','engine/src'],
-  ['space_game','game/src'], ['space_view','presentation/src']
+// The public module name is the file stem, independent of its #[path] directory.
+// Nested packages must match before their parent.
+const crates = new Map([
+  ['annihilator_engine','engine/platform'], ['space_view','engine/presentation'],
+  ['space_core','engine'], ['space_game','game']
 ])
-function dependency(file,path,known) {
+function packageOf(file) {
+  return [...crates.values()].find(dir=>file.startsWith(dir+'/'))
+}
+
+function moduleIndex(sources) {
+  const index=new Map()
+  for(const file of sources.keys()) {
+    const key=packageOf(file)+'/'+posix.basename(file)
+    if(index.has(key)) throw Error('Ambiguous module: '+index.get(key)+' and '+file)
+    index.set(key,file)
+  }
+  return index
+}
+
+function dependency(file,path,index) {
   const [root,next]=path.split('::')
-  const dir=roots.get(root) ?? posix.dirname(file)
-  const name=roots.has(root) || ['crate','super','self'].includes(root) ? next : root
-  if(known.has(dir+'/'+name+'.rs')) return dir+'/'+name+'.rs'
-  if(roots.has(root) || root==='super' && file==='src/browser.rs') return dir+'/lib.rs'
+  const dir=crates.get(root) ?? packageOf(file)
+  const name=crates.has(root) || ['crate','super','self'].includes(root) ? next : root
+  const module=index.get(dir+'/'+name+'.rs')
+  if(module) return module
+  if(crates.has(root) || root==='super' && file==='engine/platform/browser/browser.rs')
+    return index.get(dir+'/lib.rs')
   return null
 }
 
 export function rustAnalysis(sources,facts,rules=config){
   const edges=[],issues=[],warnings=[],modules=[],tests=[],testSources={}
+  const index=moduleIndex(sources)
   const layers=new Map([...sources.keys()].map(f=>[f,rules.rustLayers.find(l=>new RegExp(l.match).test(f))]))
   for(const [file,source] of sources){
     const layer=layers.get(file)
@@ -70,7 +87,7 @@ export function rustAnalysis(sources,facts,rules=config){
       }
       if(kind==='syntax'||kind==='exposed') report(line,kind,value)
       if(!['use','path','asset'].includes(kind)) continue
-      const to=kind==='asset'?posix.normalize(posix.join(posix.dirname(file),value)):dependency(file,value,sources)
+      const to=kind==='asset'?posix.normalize(posix.join(posix.dirname(file),value)):dependency(file,value,index)
       if(to && to!==file && !unique.has(to)){
         unique.add(to)
         edges.push({from:file,file,line,to})
@@ -92,7 +109,7 @@ export function rustAnalysis(sources,facts,rules=config){
 
 export function architecture(){
   const js=config.roots.flatMap(dir=>files(dir,/\.[cm]?[jt]sx?$/))
-  const paths=[...roots.values()].flatMap(root=>files(root,/\.rs$/))
+  const paths=['engine','game'].flatMap(root=>files(root,/\.rs$/)).filter(f=>!f.startsWith('game/examples/'))
   const sources=paths=>new Map(paths.map(path=>[path,read(path)]))
   const result=analyze(sources(js),config)
   const rust=rustAnalysis(sources(paths),scanRust(paths))

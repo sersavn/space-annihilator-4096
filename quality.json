@@ -3,7 +3,9 @@
   "roots": [
     "reference",
     "ship-design",
-    "web/hangar"
+    "engine",
+    "game",
+    "tests"
   ],
   "layers": [
     {
@@ -18,13 +20,23 @@
     },
     {
       "name": "catalog",
-      "match": "^web/hangar/catalog[.]mjs$",
+      "match": "^game/ships/catalog[.]mjs$",
       "allow": [],
       "pure": true
     },
     {
       "name": "hangar",
-      "match": "^web/hangar/",
+      "match": "^engine/platform/browser/",
+      "allow": ["catalog", "display", "input"]
+    },
+    {
+      "name": "input",
+      "match": "^engine/platform/input/",
+      "allow": []
+    },
+    {
+      "name": "display",
+      "match": "^engine/presentation/",
       "allow": ["catalog"]
     },
     {
@@ -55,12 +67,10 @@
   "sourceInputs": [
     "Cargo.toml",
     "Cargo.lock",
-    "src",
-    "engine",
-    "game",
-    "presentation",
+    "scenarios",
+    "benchmarks",
+    "docs",
     "web",
-    "examples",
     "config",
     "assets",
     "quality-kit",
@@ -159,7 +169,7 @@
     },
     {
       "name": "Ангар и характеристики кораблей",
-      "command": ["node", "--test-reporter=tap", "reference/hangar.test.mjs"],
+      "command": ["node", "--test-reporter=tap", "tests/hangar.test.mjs"],
       "id": "hangar"
     },
     {
@@ -235,115 +245,115 @@
   "rustLayers": [
     {
       "name": "world",
-      "match": "^game/src/simulation[.]rs$",
+      "match": "^game/ships/simulation[.]rs$",
       "allow": ["clock"],
       "pure": true
     },
     {
       "name": "clock",
-      "match": "^engine/src/timing[.]rs$",
+      "match": "^engine/core/time/timing[.]rs$",
       "allow": [],
       "pure": true
     },
     {
       "name": "crew",
-      "match": "^game/src/crew[.]rs$",
+      "match": "^game/crew/crew[.]rs$",
       "allow": [],
       "pure": true
     },
     {
       "name": "inertia",
-      "match": "^engine/src/inertia[.]rs$",
+      "match": "^engine/simulation/physics/inertia[.]rs$",
       "allow": ["coordinates"],
       "pure": true
     },
     {
       "name": "sortie",
-      "match": "^game/src/sortie[.]rs$",
+      "match": "^game/ships/sortie[.]rs$",
       "allow": ["clock", "movement"],
       "pure": true
     },
     {
       "name": "flight",
-      "match": "^game/src/flight[.]rs$",
+      "match": "^game/ships/flight[.]rs$",
       "allow": ["crew", "clock"],
       "pure": true
     },
     {
       "name": "scene",
-      "match": "^game/src/scene[.]rs$",
+      "match": "^game/scene[.]rs$",
       "allow": ["world", "flight", "crew", "clock"],
       "pure": true
     },
     {
       "name": "telemetry",
-      "match": "^src/telemetry[.]rs$",
+      "match": "^engine/core/diagnostics/telemetry[.]rs$",
       "allow": [],
       "pure": true
     },
     {
       "name": "geometry",
-      "match": "^presentation/src/mesh[.]rs$",
+      "match": "^engine/presentation/rendering/mesh[.]rs$",
       "allow": [],
       "pure": true
     },
     {
       "name": "graphics",
-      "match": "^presentation/src/(render|gpu_setup)[.]rs$",
+      "match": "^engine/presentation/rendering/(render|gpu_setup)[.]rs$",
       "allow": ["world", "flight", "geometry"],
       "pure": false
     },
     {
       "name": "api",
-      "match": "^src/lib[.]rs$",
+      "match": "^engine/platform/lib[.]rs$",
       "allow": ["game", "world", "sortie", "flight", "player"],
       "pure": false
     },
     {
       "name": "player",
-      "match": "^src/player[.]rs$",
+      "match": "^engine/platform/player[.]rs$",
       "allow": ["game", "scene", "flight", "telemetry", "graphics", "clock"],
       "pure": false
     },
     {
       "name": "host",
-      "match": "^src/(desktop|main|browser|session)[.]rs$",
+      "match": "^engine/platform/(native/(desktop|main|session)|browser/browser)[.]rs$",
       "allow": ["api"],
       "pure": false
     },
     {
       "name": "coordinates",
-      "match": "^engine/src/coordinates[.]rs$",
+      "match": "^engine/simulation/coordinates/coordinates[.]rs$",
       "allow": [],
       "pure": true
     },
     {
       "name": "movement",
-      "match": "^engine/src/movement[.]rs$",
+      "match": "^engine/simulation/movement/movement[.]rs$",
       "allow": ["inertia", "coordinates", "clock"],
       "pure": true
     },
     {
       "name": "core",
-      "match": "^engine/src/lib[.]rs$",
+      "match": "^engine/lib[.]rs$",
       "allow": ["movement", "clock", "coordinates"],
       "pure": true
     },
     {
       "name": "fleet",
-      "match": "^game/src/fleet[.]rs$",
+      "match": "^game/ships/fleet[.]rs$",
       "allow": ["world", "sortie", "coordinates", "movement"],
       "pure": true
     },
     {
       "name": "game",
-      "match": "^game/src/lib[.]rs$",
+      "match": "^game/lib[.]rs$",
       "allow": ["crew", "flight"],
       "pure": true
     },
     {
       "name": "view",
-      "match": "^presentation/src/lib[.]rs$",
+      "match": "^engine/presentation/lib[.]rs$",
       "allow": ["graphics"],
       "pure": false
     }

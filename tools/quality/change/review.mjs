@@ -20,7 +20,7 @@ function confirms(entry, stage, status) {
 
 export function testHash(map,file,name){
   if(!file.endsWith(".rs"))return map.hashes[file];
-  const module=file.replace(/^(?:(?:engine|game|presentation)\/)?src\//,"").replace(/\.rs$/,"").replaceAll("/","::");
+  const module=file.split('/').at(-1).slice(0,-3);
   if(!name.startsWith(module+"::"))return undefined;
   return map.testHashes[file.slice(0,-3)+"/"+name.split("::").at(-1)];
 }

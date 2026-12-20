@@ -1,0 +1,17 @@
+[package]
+name = "space-view"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "lib.rs"
+
+[dependencies]
+space-game = { path = "../../game" }
+wgpu = "24"
+bytemuck = { version = "1", features = ["derive"] }
+glam = "0.30"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wgpu = { version = "24", features = ["webgl"] }

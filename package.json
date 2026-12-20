@@ -10,7 +10,7 @@
     "typecheck": "node node_modules/typescript/bin/tsc -p tsconfig.json",
     "lint": "npm run check:architecture && npm run typecheck",
     "check:ships": "node ship-design/compare.mjs && node ship-design/probe.mjs",
-    "test": "node --test reference/*.test.mjs quality-kit/*.test.mjs",
+    "test": "node --test tests/*.test.mjs reference/*.test.mjs quality-kit/*.test.mjs",
     "quality:full": "node tools/quality/index.mjs full",
     "quality:fast": "node tools/quality/index.mjs fast",
     "quality:report": "node tools/quality/index.mjs report",

@@ -1,5 +1,5 @@
 [workspace]
-members = ["engine", "game", "presentation"]
+members = ["engine", "game", "engine/presentation"]
 exclude = ["tools/rust-scan"]
 resolver = "2"
 
@@ -9,14 +9,27 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 
+[[bin]]
+name = "annihilator-engine"
+path = "engine/platform/native/main.rs"
+
+[[example]]
+name = "movement"
+path = "benchmarks/movement.rs"
+
+[[example]]
+name = "helm_replay"
+path = "scenarios/helm_replay.rs"
+
 [lib]
+path = "engine/platform/lib.rs"
 crate-type = ["rlib", "cdylib"]
 
 [dependencies]
 wgpu = "24"
 space-core = { path = "engine" }
 space-game = { path = "game" }
-space-view = { path = "presentation" }
+space-view = { path = "engine/presentation" }
 web-time = "1"
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
