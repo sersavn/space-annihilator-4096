@@ -38,7 +38,7 @@ impl Renderer {
         width: u32,
         height: u32,
     ) -> Result<Self, String> {
-        let instance = gpu::Instance::default();
+        let instance = gpu::util::new_instance_with_webgpu_detection(&Default::default()).await;
         let surface = instance.create_surface(target).map_err(|e| e.to_string())?;
         let (adapter, device, queue) = request_device(&instance, &surface).await?;
         let config = surface

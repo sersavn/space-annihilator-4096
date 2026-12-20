@@ -13,7 +13,6 @@ function failed(error) {
   console.error(error)
 }
 async function show() {
-  if (!navigator.gpu) throw Error('Нужен WebGPU. Откройте страницу через localhost или HTTPS.')
   await init()
   const fleet = manual ? await Fleet.manual(canvas) : await Fleet.create(canvas)
   const pause = document.querySelector('#pause')

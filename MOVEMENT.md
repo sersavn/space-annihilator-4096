@@ -23,7 +23,7 @@ RAYON_NUM_THREADS=6 FLEET_FULLSCREEN=1 FLEET_SECONDS=16 /usr/bin/time -f 'wall=%
 
 ## Браузер
 
-Нужны адаптер WebGPU и localhost или HTTPS. Для сборки используйте версию wasm-bindgen-cli, совпадающую с wasm-bindgen в Cargo.lock.
+Откройте игру через localhost или HTTPS. Флот и режим Finch используют WebGPU, а если браузер не выдаёт адаптер, wgpu автоматически выбирает WebGL 2. Для ангара нужен WebGL 2. Для сборки используйте версию wasm-bindgen-cli, совпадающую с wasm-bindgen в Cargo.lock.
 
 ```sh
 npm ci
@@ -76,3 +76,7 @@ Ryzen 5 7530U, AMD Radeon Graphics, Linux, Rust 1.100.1, wgpu 24.0.5, release, s
 Полноэкранный запуск использовал 9% одного логического CPU в среднем и до 94 916 КиБ RSS. На устройстве до запуска было 54% загрузки GPU. В течение прогона показания составляли 46–66%. Время GPU самого приложения не измерено. В логах GPU и VRAM — общие показания Linux из `/sys/class/drm/card1/device/gpu_busy_percent` и `mem_info_vram_used` в процентах и байтах раз в секунду. Первые две строки — показания до запуска.
 
 Для проверки геймплея следующий шаг — [управляемая дуэль](reports/gameplay-audit.md). Точный поиск целей можно отдельно сравнить с [эталоном](reference/README.md). Для приёмки боя нужен [полный сценарий](STACK.md#как-подтвердить-готовность).
+
+### Проверка запасного режима
+
+На странице флота и в режиме `?helm` проверьте, что видны корабли и растёт счётчик tick. Повторите в тестовом браузере с `navigator.gpu.requestAdapter`, возвращающим `Promise.resolve(null)` до загрузки страницы, затем со скрытым `navigator.gpu`. В обоих случаях после первого кадра `document.querySelector('canvas').getContext('webgl2')` должен вернуть контекст. На работающем WebGPU ожидается контекст `webgpu`. Замеры разных графических режимов записывайте отдельно.

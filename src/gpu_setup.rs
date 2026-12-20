@@ -80,8 +80,13 @@ pub(crate) async fn request_device(
         })
         .await
         .ok_or("No compatible GPU adapter")?;
+    let mut descriptor = gpu::DeviceDescriptor::default();
+    if adapter.get_info().backend == gpu::Backend::Gl {
+        descriptor.required_limits =
+            gpu::Limits::downlevel_webgl2_defaults().using_resolution(adapter.limits());
+    }
     let (device, queue) = adapter
-        .request_device(&gpu::DeviceDescriptor::default(), None)
+        .request_device(&descriptor, None)
         .await
         .map_err(|e| e.to_string())?;
     Ok((adapter, device, queue))

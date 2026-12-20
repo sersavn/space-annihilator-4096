@@ -21,6 +21,7 @@ winit = {version = "0.30", default-features = false, features = ["x11", "rwh_06"
 pollster = "0.4"
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
+wgpu = { version = "24", features = ["webgl"] }
 wasm-bindgen = "=0.2.114"
 wasm-bindgen-futures = "0.4"
 console_error_panic_hook = "0.1"
