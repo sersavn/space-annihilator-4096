@@ -6,9 +6,11 @@ out=${WEB_DIST:-dist}
 "$bindgen" --target web --out-dir "$out" --out-name engine \
     target/wasm32-unknown-unknown/release/annihilator_engine.wasm
 mkdir -p "$out/assets/ships" "$out/vendor" "$out/hangar"
+mkdir -p "$out/config"
+cp config/client.toml "$out/config/"
 cp web/index.html "$out/"
 cp assets/ships/*.json "$out/assets/ships/"
-cp web/hangar/index.html web/hangar/style.css "$out/hangar/"
+cp web/hangar/benchmark.html web/hangar/index.html web/hangar/style.css "$out/hangar/"
 for folder in engine/platform/browser engine/platform/input engine/presentation/* game/ships; do
     for asset in "$folder"/*.js "$folder"/*.mjs "$folder"/*.json; do
         if [ -f "$asset" ]; then

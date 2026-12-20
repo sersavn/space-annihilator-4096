@@ -5,7 +5,7 @@ export function steering(canvas, hint, turn) {
   function help() {
     hint.textContent = !active ? original : document.pointerLockElement === canvas
       ? 'Мышь — направление · Esc — освободить курсор'
-      : 'Щелчок — захват мыши · Можно вести корабль перетаскиванием'
+      : 'Щелчок — захват мыши · Поворот перетаскиванием'
   }
   canvas.addEventListener('pointerdown', e => {
     if (!active || document.pointerLockElement || e.button !== 0) return

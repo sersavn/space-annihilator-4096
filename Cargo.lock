@@ -41,6 +41,7 @@ dependencies = [
  "space-core",
  "space-game",
  "space-view",
+ "toml",
  "wasm-bindgen",
  "wasm-bindgen-futures",
  "web-sys",

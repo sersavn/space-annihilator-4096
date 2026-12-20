@@ -10,7 +10,7 @@ button {background:#0e1b2b;border:1px solid var(--line);color:var(--dim);border-
 button:hover {border-color:#759bb9;color:white}
 button:focus-visible,a:focus-visible {outline:2px solid #ffd38a;outline-offset:2px}
 button[aria-pressed=true] {background:#123138;border-color:var(--aqua);color:var(--aqua)}
-main {flex:1;align-items:stretch;background:radial-gradient(ellipse at 35% 46%,#213d59 0%,#0b192b 43%,#070e19 74%)}
+main {--panel:clamp(285px,24vw,410px);position:relative;flex:1;align-items:stretch;background:radial-gradient(ellipse at 35% 46%,#213d59 0%,#0b192b 43%,#070e19 74%)}
 #stage {flex:1;position:relative;min-height:460px}
 #scene {position:absolute;width:100%;height:100%;touch-action:none;cursor:grab}
 #scene:active {cursor:grabbing}
@@ -20,7 +20,7 @@ main {flex:1;align-items:stretch;background:radial-gradient(ellipse at 35% 46%,#
 #hint {bottom:20px;text-align:center;width:90%;color:var(--dim);pointer-events:none}
 #level,#status {bottom:50px;background:#071421e8;border:1px solid var(--line);padding:10px;border-radius:8px;gap:12px}
 input {accent-color:var(--aqua);width:min(36vw,280px)}
-aside {align-self:center;width:clamp(285px,24vw,410px);margin:30px 5vw 30px 0}
+aside {position:relative;z-index:1;align-self:center;width:var(--panel);margin:30px 5vw 30px 0}
 small {text-transform:uppercase;letter-spacing:3px;font-weight:600;font-size:12px}
 h1 {font-size:clamp(34px,3.6vw,56px);margin:6px 0 22px;gap:14px;letter-spacing:-1px}
 h1 em {font:16px monospace;border:1px solid #497571;border-radius:5px;padding:4px 7px}
@@ -36,6 +36,15 @@ nav button {flex:1;min-width:104px;padding:10px 5px;font-size:14px}
 nav canvas {display:block;width:100%;height:55px;object-fit:contain;margin-bottom:6px}
 #keys {justify-content:center}
 #keys button {user-select:none;touch-action:none}
+@media(min-width:801px) {
+  main {--rail:calc(var(--panel) + 5vw)}
+  #scene {width:calc(100% + var(--rail))}
+  main::after {
+    content:"";position:absolute;inset:0 0 0 auto;width:calc(var(--rail) + 10vw);
+    pointer-events:none;
+    background:linear-gradient(to right,transparent,#070e19c9 10vw,#070e19e6);
+  }
+}
 @media(max-width:800px) {
   main {flex-direction:column;background:radial-gradient(ellipse at 50% 25%,#213d59,#070e19 65%)}
   #stage {min-height:max(310px,43dvh)}
@@ -54,4 +63,51 @@ nav canvas {display:block;width:100%;height:55px;object-fit:contain;margin-botto
 }
 @media(max-width:500px) {
   #keys button {padding:12px 2px;flex:1;white-space:nowrap}
+}
+#board {width:100%;margin-bottom:10px;color:var(--aqua);border-color:#407f80}
+#aboard {position:absolute;top:16px;left:8px;right:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+#aboard button,#aboard ~ #hint {background:#071421dc;color:#edfbff;font-size:14px}
+#aboard:not([hidden]) ~ #hint {width:fit-content;max-width:95%;border-radius:6px;padding:6px 10px}
+#aboard[hidden] ~ #hint {background:transparent;color:var(--dim)}
+#door {border-color:var(--aqua)}
+@media(max-width:800px) {
+  #aboard {top:6px}
+  #aboard button,#aboard ~ #hint {font-size:12px;padding:6px}
+}
+#dashboards {display:flex;gap:18px;font-size:13px;margin-left:auto}
+#dashboards a {color:var(--aqua)}
+@media(max-width:850px){
+  header {flex-wrap:wrap}
+  #dashboards {order:3;width:100%;justify-content:center;align-items:center;flex-wrap:wrap;font-size:12px;gap:6px 10px}
+  #dashboards #flight-recorder {position:static!important}
+  #dashboards a {margin:0}
+}
+#formation {display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px 12px;margin-bottom:17px}
+#formation label,#formation span {font-size:13px;color:var(--dim)}
+#formation span {grid-column:1/-1;text-align:center}
+#count {font:600 15px monospace;background:#0e1b2b;border:1px solid var(--line);border-radius:6px;padding:9px 4px}
+#fleet {background:#14393e;color:var(--aqua);border-color:#407f80;font-weight:600;padding:10px 5px}
+#fleet:hover {background:#205057}
+
+#status {width:min(90%,420px);text-align:center;line-height:1.5}
+#status button {display:block;margin:10px auto 0;color:var(--aqua)}
+#formation .wide {grid-column:1/-1;display:flex;align-items:center;gap:8px}
+#formation label {display:flex;align-items:center;gap:7px}
+#formation input[type=checkbox] {width:16px;height:16px;margin:0;cursor:pointer}
+#pattern,#seed {background:#0e1b2b;border:1px solid var(--line);border-radius:6px;font:14px system-ui;padding:5px 8px;min-width:0;flex:1}
+#axes {border:0;padding:0;margin:0;justify-content:space-between}
+#axes:disabled {opacity:.45}
+#seed {width:9em;font-family:monospace}
+#reroll {padding:2px 10px;color:var(--aqua)}
+@media(min-width:801px) and (max-height:950px) {
+  aside:has(#formation:not([hidden])) {margin-block:10px}
+  aside:has(#formation:not([hidden])) :is(dt,dd) {padding:5px 0}
+  aside:has(#formation:not([hidden])) :is(h1,dl,#formation) {margin-block:0 10px}
+  #formation {row-gap:7px}
+}
+@media(min-width:801px) and (max-height:850px) {
+  nav {padding-block:8px}
+  nav canvas {height:42px;margin-bottom:3px}
+  aside:has(#formation:not([hidden])) h1 {font-size:34px}
+  aside:has(#formation:not([hidden])) :is(#board,#launch) {padding:9px}
 }

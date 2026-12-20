@@ -1,55 +1,10 @@
-import { hangarLights } from '../lighting/hangar.js'
+import { convoy } from './convoy.js'
+import { gpuTime, resourceCounters } from './gpu-time.js'
+import { cabinModel } from './cabin.js'
 import { frameShip, follow } from '../camera/camera.js'
 import * as T from 'three'
-import { OrbitControls } from 'orbit'
-import { geometry, panels } from './model.js'
-
-function stars() {
-  const points = []
-  for (let i = 0; i < 8500; i++) {
-    const p = new T.Vector3().randomDirection().multiplyScalar(1300)
-    points.push(p.x,p.y,p.z)
-  }
-  const field = new T.BufferGeometry()
-  field.setAttribute('position', new T.Float32BufferAttribute(points,3))
-  return new T.Points(field, new T.PointsMaterial({size:1.4,sizeAttenuation:false,color:0x859bb5}))
-}
-
-function stage(canvas) {
-  const renderer = new T.WebGLRenderer({ canvas, antialias:true, alpha:true })
-  renderer.setPixelRatio(Math.min(2,devicePixelRatio))
-  const scene = new T.Scene()
-  const camera = new T.PerspectiveCamera(36,1,.05,2400)
-  const orbit = new OrbitControls(camera, canvas)
-  orbit.enablePan = false
-  const ship = new T.Mesh(new T.BufferGeometry(), panels())
-  ship.material.fog = false
-  const grid = referenceGrid()
-  scene.fog = new T.FogExp2(0x0a192a,.006)
-  const sky = stars()
-  sky.material.fog = false
-  scene.add(...hangarLights(),ship,sky,grid)
-  return { renderer, scene, camera, orbit, ship, grid }
-}
-
-function referenceGrid() {
-  const tile = document.createElement('canvas')
-  tile.width = tile.height = 128
-  const ctx = tile.getContext('2d')
-  ctx.strokeStyle = '#77badb'
-  ctx.lineWidth = 2
-  ctx.strokeRect(0,0,128,128)
-  const map = new T.CanvasTexture(tile)
-  map.wrapS = map.wrapT = T.RepeatWrapping
-  map.repeat.set(200,200)
-  map.anisotropy = 4
-  const grid = new T.Mesh(new T.PlaneGeometry(1000,1000),new T.MeshBasicMaterial({map,side:T.DoubleSide}))
-  grid.rotation.x = -Math.PI/2
-  grid.visible = false
-  grid.material.transparent = true
-  grid.material.opacity = .45
-  return grid
-}
+import { stage } from './stage.js'
+import { geometry } from './model.js'
 
 // Keep the reference plane below the entire roll envelope at spawn.
 function gridHeight({ data, centerOfMass }) {
@@ -58,27 +13,31 @@ function gridHeight({ data, centerOfMass }) {
   return -Math.hypot(...radius) - 3
 }
 
-export function viewer(canvas) {
-  const {renderer,scene,camera,orbit,ship,grid} = stage(canvas)
-  let model, layer, floor, flying = false
-  function draw() {
-    if (model) renderer.render(scene,camera)
+function drawScene(renderer,scene,camera,meter) {
+  resourceCounters(renderer.getContext(),meter.count)
+  const timer = gpuTime(renderer.getContext(),meter.add)
+  return () => {
+    timer?.begin(meter.token())
+    const start = performance.now()
+    renderer.render(scene,camera)
+    meter.add('render',performance.now()-start)
+    timer?.end()
+    const {calls,triangles,points,lines} = renderer.info.render
+    meter.draw({calls,triangles,points,lines,geometries:renderer.info.memory.geometries})
   }
+}
+
+export function viewer(canvas,meter) {
+  const {renderer,scene,camera,orbit,ship,grid,sky} = stage(canvas)
+  let fleet, model, layer, floor, flying = false
+  const draw = meter ? drawScene(renderer,scene,camera,meter) : ()=>renderer.render(scene,camera)
   function reset() {
-    if (!model) return
-    if (flying) return
+    if (!model || flying) return
     frameShip(camera,orbit,model)
     draw()
   }
-  orbit.addEventListener('change',draw)
-  new ResizeObserver(() => {
-    const {clientWidth:w,clientHeight:h} = canvas
-    if (!w || !h) return
-    renderer.setSize(w,h,false)
-    camera.aspect = w/h
-    camera.updateProjectionMatrix()
-    reset()
-  }).observe(canvas)
+  if(meter)orbit.addEventListener('change',draw)
+  if(meter)observe(canvas,renderer,camera,reset)
   function select(next,top = Infinity) {
     const changed = next !== model
     if (!changed && layer === top) return
@@ -90,19 +49,121 @@ export function viewer(canvas) {
     if (changed) reset()
     else draw()
   }
-  function flight(active) {
-    flying = grid.visible = active
+  const cameras = flightCameras(scene,camera,ship)
+  function flight(active,layout,formation) {
+    fleet?.dispose()
+    fleet=formation?convoy(scene,ship,model,formation):null
+    sky.material.color.setHex(fleet?0x405470:0x859bb5)
+    flying=active
+    grid.visible=active && !fleet
+    camera.far=fleet?30000:2400
+    camera.updateProjectionMatrix()
+    cameras.prepare(model,layout,renderer)
     orbit.enabled = !active
     ship.quaternion.identity()
     grid.position.set(0,floor,0)
     reset()
   }
-  function move([x,y,z],orientation) {
+  function move([x,y,z],orientation,interior,frames) {
     grid.position.set(-(x%5),floor-y,-(z%5))
     ship.quaternion.fromArray(orientation)
-    follow(camera,ship.quaternion,model)
+    cameras.update(model,interior)
+    fleet?.update(camera,frames,x,y,z)
     draw()
     return new T.Euler().setFromQuaternion(ship.quaternion,'YXZ').z*180/Math.PI
   }
-  return {select,reset,flight,move}
+  const offscreen=(width,height)=>benchmarkTarget(renderer,camera,width,height)
+  return {select,reset,flight,move,offscreen}
+}
+
+function flightCameras(scene,camera,ship) {
+  let cabin
+  function perspective(inside) {
+    ship.visible = !inside
+    if (cabin) cabin.root.visible = inside
+    const fov = inside ? 76 : camera.far>2400 ? 54 : 36
+    if (camera.fov === fov) return
+    camera.fov = fov
+    camera.near = inside ? .025 : .05
+    camera.updateProjectionMatrix()
+  }
+  function prepare(model,layout,renderer) {
+    cabin?.dispose()
+    cabin = layout ? cabinModel(model,layout) : null
+    perspective(false)
+    if (!cabin) return
+    scene.add(cabin.root)
+    warmup(renderer,scene,camera,cabin.root,perspective)
+  }
+  function update(model,interior) {
+    perspective(!!interior)
+    if (interior) {
+      cabin.show(ship.quaternion,interior)
+      camera.position.fromArray(interior.eyes)
+      camera.quaternion.fromArray(interior.eyes,3)
+    } else follow(camera,ship.quaternion,model)
+  }
+  return {prepare,update}
+}
+
+// Use the same framebuffer and light variants as play. A one-pixel scissor
+// avoids shading the entire interior, while submitting every static mesh.
+function warmup(renderer,scene,camera,root,perspective) {
+  const rect = renderer.getScissor(new T.Vector4())
+  const enabled = renderer.getScissorTest()
+  const culled = []
+  root.traverse(obj=>{
+    if(obj.frustumCulled) {culled.push(obj);obj.frustumCulled=false}
+  })
+  try {
+    renderer.setScissor(0,0,1,1)
+    renderer.setScissorTest(true)
+    renderer.render(scene,camera)
+    perspective(true)
+    renderer.render(scene,camera)
+  } finally {
+    for (const obj of culled) obj.frustumCulled=true
+    perspective(false)
+    renderer.setScissor(rect)
+    renderer.setScissorTest(enabled)
+  }
+}
+
+// Only the isolated benchmark uses readback. It drains the GPU once per batch.
+function benchmarkTarget(renderer,camera,width,height) {
+  const gl=renderer.getContext()
+  const target=new T.WebGLRenderTarget(width,height,{samples:Math.min(4,renderer.capabilities.maxSamples)})
+  const pixel=new Uint8Array(4)
+  const debug=gl.getExtension("WEBGL_debug_renderer_info")
+  camera.aspect=width/height
+  camera.updateProjectionMatrix()
+  renderer.setRenderTarget(target)
+  return {
+    samples:target.samples,
+    device:debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER),
+    drain(){
+      renderer.readRenderTargetPixels(target,0,0,1,1,pixel)
+      if(gl.isContextLost()||gl.getError()!==gl.NO_ERROR)throw Error('Ошибка WebGL')
+    },
+    dispose(){
+      renderer.setRenderTarget(null)
+      target.dispose()
+      renderer.dispose()
+      renderer.forceContextLoss()
+    }
+  }
+}
+
+function observe(canvas,renderer,camera,reset){
+  const stage=canvas.parentElement
+  const observer=new ResizeObserver(() => {
+    const {clientWidth:w,clientHeight:h} = canvas
+    if (!w || !h) return
+    renderer.setSize(w,h,false)
+    // Extend the frustum behind telemetry while keeping the optical axis on the flight controls.
+    camera.setViewOffset(stage.clientWidth,h,0,0,w,h)
+    reset()
+  })
+  observer.observe(canvas)
+  observer.observe(stage)
 }

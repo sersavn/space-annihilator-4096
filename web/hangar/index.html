@@ -9,7 +9,8 @@
 <header>
   <svg width="36" height="36" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true"><path d="M18 1 34 32 18 24 2 32zm0 10-7 12 7-4 7 4z" fill-rule="evenodd"/></svg>
   <b>SPACE ANNIHILATOR <em>4096</em></b>
-  <a href="../">← К флоту</a>
+  <div id="dashboards"><a href="http://127.0.0.1:4186/" target="_blank" rel="noopener">Quality Dashboard ↗</a><a href="http://127.0.0.1:4187/" target="_blank" rel="noopener">Performance Dashboard ↗</a></div>
+  <a href="../">Стенд 2D</a>
 </header>
 <main>
   <section id="stage" aria-label="Осмотр корабля">
@@ -20,6 +21,12 @@
       <button id="home" title="Сбросить камеру" aria-label="Сбросить камеру">↺</button>
     </div>
     <label hidden id="level">Слой <input type="range" id="top"><output id="layer"></output></label>
+    <div id="aboard" hidden>
+      <button id="camera"></button>
+      <button id="seat"></button>
+      <button id="door" hidden></button>
+      <button id="up" hidden>T · Лифт ↑</button><button id="down" hidden>G · Лифт ↓</button>
+    </div>
     <div id="hint">Вращение мышью или пальцем · Масштаб колесом или щипком</div>
     <output id="status" role="status">Загрузка ангара…</output>
   </section>
@@ -27,6 +34,26 @@
     <small id="mode">Ангар</small>
     <h1><span id="name"></span> <em id="size"></em></h1>
     <dl id="stats"></dl>
+    <div id="formation">
+      <label>Кораблей <select id="count">
+        <option>16</option><option>64</option><option>256</option><option>1024</option><option selected>4096</option>
+      </select></label>
+      <button id="fleet" disabled>К флоту →</button>
+      <label class="wide"><input id="mixed" type="checkbox" checked>Случайные типы кораблей</label>
+      <label class="wide">Манёвры <select id="pattern">
+        <option value="straight">Прямой полёт</option>
+        <option value="drift" selected>В строю</option>
+        <option value="independent">Свободный полёт</option>
+      </select></label>
+      <fieldset id="axes" class="wide" aria-label="Манёвры флота">
+        <label><input type="checkbox" id="lateral" checked>Смещение A/D</label>
+        <label><input type="checkbox" id="roll" checked>Крен Q/E</label>
+      </fieldset>
+      <div class="wide seed"><label for="seed">Зерно</label><input id="seed" type="number" min="0" max="4294967295" step="1" required value="4096">
+        <button id="reroll" title="Новое зерно" aria-label="Новое зерно">↻</button></div>
+      <span>Куб 30 км · Шаг 150 м · 100 м/с</span>
+    </div>
+    <button id="board" hidden>Войти на борт</button>
     <button id="launch" disabled>Начать полёт →</button>
   </aside>
 </main>

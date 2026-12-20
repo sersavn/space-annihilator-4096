@@ -14,24 +14,41 @@ export function geometry(model, top) {
   const { data } = model
   const { parts: p } = data
   const color = palette(data)
-  const points = [], normals = [], colors = [], coords = [], indices = []
+  // Allocate final buffers once, without growing boxed arrays or copying them into Three.
+  let faces = 0
+  surface(data,top,()=>faces++)
+  const points = new Float32Array(faces*12), normals = new Float32Array(faces*12)
+  const colors = new Float32Array(faces*12), coords = new Float32Array(faces*8)
+  const indices = faces*4 >= 65536 ? new Uint32Array(faces*6) : new Uint16Array(faces*6)
+  let vertex = 0, index = 0
   surface(data, top, (i, face) => {
     const [x,y,z] = localCell(model,i)
     const c = color(p[i+3], p[i+4])
-    const base = points.length / 3
-    for (let v = face * 4; v < face * 4 + 4; v++) {
-      points.push(x + position.getX(v), y + position.getY(v), z + position.getZ(v))
-      normals.push(normal.getX(v), normal.getY(v), normal.getZ(v))
-      coords.push(uv.getX(v), uv.getY(v))
-      colors.push(c.r, c.g, c.b)
+    const base = vertex
+    for (let v = face * 4; v < face * 4 + 4; v++,vertex++) {
+      const j = vertex*3
+      points[j] = x + position.getX(v)
+      points[j+1] = y + position.getY(v)
+      points[j+2] = z + position.getZ(v)
+      normals[j] = normal.getX(v)
+      normals[j+1] = normal.getY(v)
+      normals[j+2] = normal.getZ(v)
+      coords[vertex*2] = uv.getX(v)
+      coords[vertex*2+1] = uv.getY(v)
+      c.toArray(colors,j)
     }
-    indices.push(base, base+2, base+1, base+2, base+3, base+1)
+    indices[index++] = base
+    indices[index++] = base+2
+    indices[index++] = base+1
+    indices[index++] = base+2
+    indices[index++] = base+3
+    indices[index++] = base+1
   })
   const mesh = new T.BufferGeometry()
   for (const [key, values] of Object.entries({position:points, normal:normals, color:colors, uv:coords})) {
-    mesh.setAttribute(key, new T.Float32BufferAttribute(values, key === 'uv' ? 2 : 3))
+    mesh.setAttribute(key, new T.BufferAttribute(values, key === 'uv' ? 2 : 3))
   }
-  mesh.setIndex(indices)
+  mesh.setIndex(new T.BufferAttribute(indices,1))
   return mesh
 }
 

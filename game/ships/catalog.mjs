@@ -1,5 +1,8 @@
 export const files = ['XS', 'finch', 'swift', 'kite', 'puffin', 'manta', 'M', 'meridian']
 
+// Per hull, with two XS, four S and two M types in the stock catalog.
+export const fleetWeights = {XS:2,S:1,M:1}
+
 // Blueprint coordinates identify the lower corner of a half-metre cell.
 const cellCenter = coordinate => (coordinate + .5) / 2
 
@@ -60,4 +63,32 @@ export function cabin({ data, centerOfMass }) {
   if (helm < 0) throw Error('Стартовое кресло отсутствует в чертеже')
   const seats = anchors.flatMap(p => p.slice(0,3).map((v,i) => v / 2 - centerOfMass[i]))
   return { seats, helm }
+}
+
+// Collision records and visible meshes share the same door index.
+export function deckLayout(model) {
+  const { data,centerOfMass } = model
+  const ids = new Map()
+  const doors = data.doors.map((points,index)=>{
+    for (const point of points) ids.set(point.join(),index+1)
+    return []
+  })
+  const cells = [], hull = [], glass = []
+  for (let i=0; i<data.parts.length; i+=5) {
+    const part = data.parts.slice(i,i+5)
+    const [x,y,z] = part
+    const hatch = ids.get([x,y,z].join())
+    const stair = data.rooms[[x,y+1,z]] === 'Stairwell'
+    cells.push(...localCell(model,i),hatch ?? (stair ? -1 : 0))
+    const group = hatch ? doors[hatch-1] : part[3] === 3 && part[4] < 0 ? glass : hull
+    group.push(...part)
+  }
+  for (const {x,z,bottom,top} of data.lifts) {
+    for (const y of [bottom,top]) {
+      for (let i=-1;i<=1;i++) for (let j=-1;j<=1;j++) {
+        cells.push((x+i)/2-centerOfMass[0],cellCenter(y-1)-centerOfMass[1],(z+j)/2-centerOfMass[2],-2)
+      }
+    }
+  }
+  return { cells, hull, glass, doors, door:doors[0] }
 }
