@@ -52,7 +52,8 @@ export function rustAnalysis(sources,facts,rules=config){
       if(value>=limit) warnings.push({file,line,rule,detail:value+' ≥ '+limit})
     }
     if(!layer) report(1,'unclassified','Missing Rust layer')
-    if(layer?.name==='world' && !facts.get(file).some(f=>f.kind==='owner')) report(1,'missing-owner','World')
+    const owner={world:'World',flight:'Flight',crew:'Crew'}[layer?.name]
+    if(owner && !facts.get(file).some(f=>f.kind==='owner' && f.value===owner)) report(1,'missing-owner',owner)
     const deps=new Set(), unique=new Set()
     for(const {kind,line,value} of facts.get(file)){
       if(kind==='function') warn('functionLines',Number(value),line)

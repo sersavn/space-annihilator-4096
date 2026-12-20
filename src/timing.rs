@@ -1,4 +1,4 @@
-use crate::simulation::HZ;
+pub const HZ: u64 = 60;
 use std::time::Duration;
 
 #[derive(Default)]

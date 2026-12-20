@@ -61,6 +61,12 @@
   ],
   "checks": [
     {
+      "id": "helmParity",
+      "name": "Finch · Native / Wasm / оригинал",
+      "command": ["node", "tools/quality/helm-parity.mjs"],
+      "timeout": 600000
+    },
+    {
       "name": "Rust · форматирование",
       "command": [
         "cargo",
@@ -197,15 +203,37 @@
     {
       "name": "world",
       "match": "^src/simulation[.]rs$",
-      "allow": [],
+      "allow": ["clock"],
       "pure": true
     },
     {
       "name": "clock",
       "match": "^src/timing[.]rs$",
-      "allow": [
-        "world"
-      ],
+      "allow": [],
+      "pure": true
+    },
+    {
+      "name": "crew",
+      "match": "^src/crew[.]rs$",
+      "allow": [],
+      "pure": true
+    },
+    {
+      "name": "flight",
+      "match": "^src/flight[.]rs$",
+      "allow": ["crew", "clock"],
+      "pure": true
+    },
+    {
+      "name": "scene",
+      "match": "^src/scene[.]rs$",
+      "allow": ["world", "flight", "crew", "clock"],
+      "pure": true
+    },
+    {
+      "name": "telemetry",
+      "match": "^src/telemetry[.]rs$",
+      "allow": [],
       "pure": true
     },
     {
@@ -219,7 +247,7 @@
       "match": "^src/(render|gpu_setup)[.]rs$",
       "allow": [
         "world",
-        "geometry"
+        "flight", "geometry"
       ],
       "pure": false
     },
@@ -227,8 +255,7 @@
       "name": "player",
       "match": "^src/lib[.]rs$",
       "allow": [
-        "world",
-        "graphics",
+        "scene", "crew", "flight", "telemetry", "graphics",
         "clock"
       ],
       "pure": false

@@ -37,16 +37,18 @@ export function collect(mode,dir,affected,analysis){
   save("architecture","npm run check:architecture",!analysis.issues.length,log);
   const ownership=analysis.issues.filter(i=>["exposed","syntax","missing-owner"].includes(i.rule));
   save("isolation","Проверка платформенных API",!analysis.issues.some(i=>["host-api","nondeterministic","syntax","unclassified"].includes(i.rule)),log);
-  save("ownership","World · видимость полей",!ownership.length,log);
+  save("ownership","World, Flight, Crew · видимость полей",!ownership.length,log);
   const rank=c=>c.command.some(arg=>affected.includes(arg)) || c.id==="rust" && affected.some(f=>f.endsWith(".rs"));
   for(const {id,command,timeout=120000} of [...config.checks].sort((a,b)=>Number(rank(b))-Number(rank(a)))){
-    if(mode==="fast" && ["performance","ships","wasm","websafe"].includes(id)) continue;
+    if(mode==="fast" && ["performance","ships","wasm","websafe","helmParity"].includes(id)) continue;
     const start=Date.now();
     const {ok,output}=execute(command,dir+"/"+id+".txt",timeout);
     const tap=["analysis","reference","dashboard"].includes(id);
     const tests=id==="rust"?readRust(output):tap?readTap(output):[];
     const valid=!(tap||id==="rust") || tests.length && tests.every(t=>t.status==="pass");
-    const measured=id!=="performance" || /^movement (\d+) ([\d.]+) ([\d.]+) ([\d.]+) (\d+)$/m.test(output);
+    const measured=id!=="performance" || (
+      /^movement (\d+) ([\d.]+) ([\d.]+) ([\d.]+) (\d+)$/m.test(output) &&
+      /^helm manual [\d.]+ [\d.]+$/m.test(output) && /^helm pilot [\d.]+ [\d.]+$/m.test(output));
     save(id,command.join(" "),ok && valid && measured,output,tests,Date.now()-start);
   }
   return runs;

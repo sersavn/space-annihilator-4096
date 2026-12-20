@@ -1,4 +1,4 @@
-use annihilator_engine::{Controls, Player};
+use annihilator_engine::{Authority, Command, Controls, Player};
 use std::{sync::Arc, time::Instant};
 use winit::window::Window;
 
@@ -36,25 +36,41 @@ impl Session {
     }
 
     pub fn key(&mut self, event: winit::event::KeyEvent) {
-        set_key(&mut self.keys, event);
-        self.player.controls(self.keys);
+        use winit::keyboard::{KeyCode, PhysicalKey};
+        let PhysicalKey::Code(key) = event.physical_key else {
+            return;
+        };
+        let pressed = event.state.is_pressed();
+        match key {
+            KeyCode::KeyP if pressed => {
+                self.clear_input();
+                self.player.toggle_pilot();
+            }
+            KeyCode::KeyE if pressed => {
+                self.clear_input();
+                self.player.command(Command::ToggleSeat);
+            }
+            _ => {
+                if self
+                    .player
+                    .helm()
+                    .is_some_and(|s| s.authority == Authority::Captain)
+                {
+                    match key {
+                        KeyCode::KeyW => self.keys.thrust = pressed,
+                        KeyCode::KeyS => self.keys.brake = pressed,
+                        KeyCode::KeyA => self.keys.left = pressed,
+                        KeyCode::KeyD => self.keys.right = pressed,
+                        _ => return,
+                    }
+                    self.player.controls(self.keys);
+                }
+            }
+        }
     }
+
     pub fn clear_input(&mut self) {
         self.keys = Controls::default();
         self.player.controls(self.keys);
-    }
-}
-fn set_key(keys: &mut Controls, event: winit::event::KeyEvent) {
-    use winit::keyboard::{KeyCode, PhysicalKey};
-    let PhysicalKey::Code(key) = event.physical_key else {
-        return;
-    };
-    let pressed = event.state.is_pressed();
-    match key {
-        KeyCode::KeyW => keys.thrust = pressed,
-        KeyCode::KeyS => keys.brake = pressed,
-        KeyCode::KeyA => keys.left = pressed,
-        KeyCode::KeyD => keys.right = pressed,
-        _ => {}
     }
 }

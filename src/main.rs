@@ -17,7 +17,7 @@ fn main() {
         .map(|s| Duration::from_secs(s.parse().expect("FLEET_SECONDS must be an integer")));
     let manual = std::env::args_os().any(|arg| arg == "--helm");
     let title = if manual {
-        "Finch • W thrust / S brake / A D turn"
+        "Finch • W thrust / S brake / A D turn / P pilot / E seat"
     } else {
         "Annihilator • Movement"
     };

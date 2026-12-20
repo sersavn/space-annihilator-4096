@@ -118,3 +118,18 @@ test('portable JSON adapter rejects empty output and skipped tests',t=>{
     assert.equal(report.stats.errors,code)
   }
 })
+
+test('Flight and Crew must exist with private fields, snapshots can be public',()=>{
+  const dir=mkdtempSync(join(tmpdir(),'owner-'))
+  try {
+    const files=['flight','crew'].map(name=>join(dir,name+'.rs'))
+    const src=['struct Flight {pub(crate) yaw:f64} pub struct Snapshot {pub yaw:f64}','struct Crew {pub seated:bool}']
+    files.forEach((file,i)=>writeFileSync(file,src[i]))
+    const facts=scanRust(files)
+    const paths=['src/flight.rs','src/crew.rs']
+    const scan=()=>rustAnalysis(new Map(paths.map((p,i)=>[p,src[i]])),new Map(paths.map((p,i)=>[p,facts.get(files[i])])))
+    assert.deepEqual(scan().issues.map(i=>[i.rule,i.detail]),[['exposed','Flight'],['exposed','Crew']])
+    facts.set(files[0],[])
+    assert.equal(scan().issues[0].rule,'missing-owner')
+  } finally {rmSync(dir,{recursive:true,force:true})}
+})

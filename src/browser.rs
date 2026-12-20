@@ -26,6 +26,21 @@ impl Fleet {
             right,
         });
     }
+    pub fn toggle_pilot(&mut self) {
+        self.0.toggle_pilot();
+    }
+    pub fn toggle_seat(&mut self) {
+        self.0.command(super::Command::ToggleSeat);
+    }
+    pub fn seated(&self) -> bool {
+        self.0.helm().is_some_and(|s| s.seated)
+    }
+    pub fn delegated(&self) -> bool {
+        self.0
+            .helm()
+            .is_some_and(|s| s.authority == super::Authority::Pilot)
+    }
+
     pub fn resize(&mut self, w: u32, h: u32) {
         self.0.resize(w, h);
     }

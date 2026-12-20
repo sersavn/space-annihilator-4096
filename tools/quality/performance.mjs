@@ -11,7 +11,9 @@ export function performanceHistory(history,root){
     const m=log.match(/^movement (\d+) ([\d.]+) ([\d.]+) ([\d.]+) (\d+)$/m);
     if(m){
       const [threads,median,p95,max,over]=m.slice(1).map(Number);
-      row.items.push({scenario:"movement",threads,median,p95,max,over,status:h.performanceStatus});
+      const helm=[...log.matchAll(/^helm (manual|pilot) ([\d.]+) ([\d.]+)$/gm)].map(([,mode,median,p95])=>
+        ({mode,medianNs:Number(median),p95Ns:Number(p95)}));
+      row.items.push({scenario:"movement",threads,median,p95,max,over,helm,status:h.performanceStatus});
     }
     return row;
   });

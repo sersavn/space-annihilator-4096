@@ -1,12 +1,19 @@
 use crate::{
+    flight::Snapshot,
     gpu_setup::{buffer, fighter_mesh, pipeline, request_device, uniform_binding},
-    simulation::{Flight, Scene, Ship, COUNT},
+    simulation::{Ship, COUNT},
 };
 use glam::{Mat4, Vec3};
 use wgpu as gpu;
 
 // fleet.wgsl reads a vec4f per vertex and a second vec4f per ship.
 const VEC4_BYTES: u64 = size_of::<[f32; 4]>() as u64;
+
+#[derive(Clone, Copy)]
+pub enum Frame<'a> {
+    Fleet(&'a [Ship]),
+    Finch(Snapshot),
+}
 
 pub struct Renderer {
     surface: gpu::Surface<'static>,
@@ -106,7 +113,7 @@ impl Renderer {
             .write_buffer(&self.instances, 0, bytemuck::cast_slice(&self.poses));
     }
 
-    pub fn draw(&mut self, scene: &Scene, zoom: f32) -> Result<bool, String> {
+    pub fn draw(&mut self, scene: Frame<'_>, zoom: f32) -> Result<bool, String> {
         let frame = match self.surface.get_current_texture() {
             Ok(frame) => frame,
             Err(gpu::SurfaceError::Lost | gpu::SurfaceError::Outdated) => {
@@ -117,8 +124,8 @@ impl Renderer {
             Err(e) => return Err(e.to_string()),
         };
         match scene {
-            Scene::Movement(world) => self.upload(world.ships(), zoom),
-            Scene::Manual(ship) => self.manual.upload(&self.queue, &self.config, ship, zoom),
+            Frame::Fleet(ships) => self.upload(ships, zoom),
+            Frame::Finch(ship) => self.manual.upload(&self.queue, &self.config, ship, zoom),
         }
         let view = frame.texture.create_view(&Default::default());
         let mut encoder = self.device.create_command_encoder(&Default::default());
@@ -135,8 +142,8 @@ impl Renderer {
                 ..Default::default()
             });
             match scene {
-                Scene::Movement(_) => self.draw_fleet(&mut pass),
-                Scene::Manual(_) => self.manual.draw(&mut pass),
+                Frame::Fleet(_) => self.draw_fleet(&mut pass),
+                Frame::Finch(_) => self.manual.draw(&mut pass),
             }
         }
         self.queue.submit([encoder.finish()]);
@@ -192,7 +199,7 @@ impl FlightView {
         &self,
         queue: &gpu::Queue,
         config: &gpu::SurfaceConfiguration,
-        ship: &Flight,
+        ship: Snapshot,
         zoom: f32,
     ) {
         let (sin, cos) = ship.yaw.sin_cos();

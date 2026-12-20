@@ -1,0 +1,6 @@
+# Healthy story Finch at the Wren intercept, in SI units.
+mass_kg = 68235.0
+thrust_n = 432000.0
+width_m = 5.0
+length_m = 7.5
+pilot_ready = true

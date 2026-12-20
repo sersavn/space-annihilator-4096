@@ -3,7 +3,7 @@
 use rayon::prelude::*;
 use serde::Deserialize;
 
-pub const HZ: u64 = 60;
+pub use crate::timing::HZ;
 pub const COUNT: usize = 4096;
 #[derive(Deserialize)]
 struct Scenario {
@@ -110,73 +110,6 @@ fn formation(id: u32, seed: u32) -> Ship {
     }
 }
 
-// Local flight plane in metres. +X is starboard, -Z is forward at zero yaw.
-#[derive(Clone, Copy, Default, PartialEq)]
-pub struct Controls {
-    pub thrust: bool,
-    pub brake: bool,
-    pub left: bool,
-    pub right: bool,
-}
-
-#[derive(Default)]
-pub(crate) struct Flight {
-    pub controls: Controls,
-    pub position: glam::DVec2,
-    pub velocity: glam::DVec2,
-    pub yaw: f64,
-    tick: u64,
-}
-
-impl Flight {
-    // Intact story Finch, measured via shipStats at the intercept.
-    const POWER: f64 = 432_000.0 / 68_235.0 / 6.0;
-
-    fn step(&mut self) {
-        let dt = 1.0 / HZ as f64;
-        let input = self.controls;
-        // The 5 × 7.5 m hull gives yawFactor = min(1, 100 / (5² + 7.5²)) = 1.
-        let turn = i32::from(input.right) - i32::from(input.left);
-        self.yaw += turn as f64 * 1.2 * Self::POWER * dt;
-        let previous = self.velocity;
-        if input.brake {
-            let speed = previous.length();
-            let loss = 8.0 * Self::POWER * dt;
-            self.velocity = if speed <= loss {
-                glam::DVec2::ZERO
-            } else {
-                previous * (1.0 - loss / speed)
-            };
-        } else if input.thrust {
-            let (sin, cos) = self.yaw.sin_cos();
-            self.velocity += glam::DVec2::new(sin, -cos) * (6.0 * Self::POWER * dt);
-        }
-        self.position += (previous + self.velocity) * (dt / 2.0);
-        self.tick += 1;
-    }
-}
-
-pub(crate) enum Scene {
-    Movement(World),
-    Manual(Flight),
-}
-
-impl Scene {
-    pub fn tick(&self) -> u64 {
-        match self {
-            Self::Movement(world) => world.tick(),
-            Self::Manual(ship) => ship.tick,
-        }
-    }
-
-    pub fn step(&mut self) {
-        match self {
-            Self::Movement(world) => world.step(),
-            Self::Manual(ship) => ship.step(),
-        }
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -221,56 +154,5 @@ mod tests {
                 })
         };
         assert_eq!(run(1), run(6));
-    }
-
-    fn fly(ship: &mut Flight, ticks: u64) {
-        for _ in 0..ticks {
-            ship.step();
-        }
-    }
-
-    #[test]
-    fn finch_matches_manual_reference_at_60_hz() {
-        // reference/helm.json, fixedSteps. Allow 1 nm and 1 nm/s for decimal rounding.
-        let mut ship = Flight::default();
-        ship.controls.thrust = true;
-        fly(&mut ship, 42);
-        assert!((-ship.velocity.y - 4.431743240273).abs() < 1e-9);
-        assert!((-ship.position.y - 1.551110134095).abs() < 1e-9);
-        ship.controls = Controls {
-            brake: true,
-            ..Default::default()
-        };
-        fly(&mut ship, 48);
-        assert_eq!(ship.velocity, glam::DVec2::ZERO);
-        assert!((-ship.position.y - 2.714735839379).abs() < 1e-9);
-        assert_eq!(ship.tick, 90);
-    }
-
-    #[test]
-    fn turning_preserves_momentum_and_brakes_stop_both_axes() {
-        let mut ship = Flight::default();
-        ship.controls.thrust = true;
-        fly(&mut ship, 60);
-        let velocity = ship.velocity;
-        ship.controls = Controls {
-            right: true,
-            ..Default::default()
-        };
-        fly(&mut ship, 60);
-        assert_eq!(ship.velocity, velocity);
-        assert!((ship.yaw - 1.266212354364).abs() < 1e-9);
-        ship.controls = Controls {
-            thrust: true,
-            ..Default::default()
-        };
-        fly(&mut ship, 60);
-        assert!(ship.velocity.x > 0.0 && ship.velocity.y < velocity.y);
-        ship.controls.brake = true;
-        fly(&mut ship, 180);
-        assert_eq!(ship.velocity, glam::DVec2::ZERO);
-        let position = ship.position;
-        fly(&mut ship, 1);
-        assert_eq!(ship.position, position);
     }
 }

@@ -27,6 +27,23 @@ function intercept() {
   return story
 }
 
+// Positions in metres relative to Finch at tick zero. Record only the
+// opponent as input. Its radial speed is resolved on the pre-step bearing.
+const track = ['tick,x,z,radialSpeed,travel']
+function step(story, tick) {
+  const h = story.combat.helm
+  const before = h.angle
+  story.tick(1 / hz)
+  if (tick < 90) return
+  const pilot = story.combat.crew[0][1]
+  assert.equal(pilot.hp, 10)
+  assert.ok(pilot.panic > 0)
+  const turn = h.angle - before
+  const speed = h.enemySpeed * Math.cos(turn) + h.enemyOrbit * Math.sin(turn)
+  const values = [h.enemyX, h.enemyZ - h.distance - h.centerOffset, speed, h.enemyTravel]
+  track.push([tick, ...values.map(v => v.toFixed(12))].join(','))
+}
+
 function replay(fixed) {
   const story = intercept()
   const combat = story.combat
@@ -34,7 +51,7 @@ function replay(fixed) {
   let tick = 0
   function advance(ticks, command) {
     if (fixed) {
-      for (let i = 0; i < ticks; i++) story.tick(1 / hz)
+      for (let i = 0; i < ticks; i++) step(story, tick + i + 1)
     } else story.tick(ticks / hz)
     tick += ticks
     const {speed, travel, orbitSpeed, heading} = combat.helm
@@ -64,8 +81,10 @@ function replay(fixed) {
 const sample = {hz, originalCalls: replay(false), fixedSteps: replay(true)}
 // Avoid recording machine-specific last bits of trigonometric functions.
 const rounded = JSON.stringify(sample, (_, v) => typeof v === 'number' ? +v.toFixed(12) : v, 2)
-if (process.argv.includes('--print')) console.log(rounded)
+if (process.argv.includes('--track')) console.log(track.join('\n'))
+else if (process.argv.includes('--print')) console.log(rounded)
 else {
   assert.deepEqual(JSON.parse(rounded), read('../reference/helm.json'))
+  assert.equal(track.join('\n') + '\n', readFileSync(new URL('../reference/wren.csv', import.meta.url), 'utf8'))
   console.log('Helm reference matches both schedules')
 }

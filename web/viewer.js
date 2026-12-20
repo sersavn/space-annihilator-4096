@@ -62,6 +62,27 @@ function bindHelm(fleet, inactive) {
   canvas.setAttribute('aria-label', 'Finch сверху. Стрелка показывает направление скорости.')
   const buttons = [...document.querySelectorAll('[data-code]')]
   const held = new Map()
+  const pilot = document.querySelector('#pilot')
+  const seat = document.querySelector('#seat')
+  document.querySelector('#crew').hidden = false
+  function refresh() {
+    const seated = fleet.seated()
+    const delegated = fleet.delegated()
+    pilot.disabled = !seated
+    pilot.textContent = delegated ? 'P · Вернуть штурвал' : 'P · Пилот'
+    seat.textContent = seated ? 'E · Встать' : 'E · Сесть'
+    for (const button of buttons) button.disabled = delegated || !seated
+    document.querySelector('#title').textContent = 'FINCH / ' + (delegated ? 'ПИЛОТ' : seated ? 'РУЧНОЙ ПОЛЁТ' : 'ИНЕРЦИЯ')
+  }
+  function transfer(toggle) {
+    if (inactive()) return
+    release()
+    toggle()
+    refresh()
+  }
+  pilot.onclick = () => transfer(() => fleet.toggle_pilot())
+  seat.onclick = () => transfer(() => fleet.toggle_seat())
+  refresh()
   function update() {
     const codes = new Set(held.values())
     for (const b of buttons) b.setAttribute('aria-pressed', codes.has(b.dataset.code))
@@ -73,8 +94,10 @@ function bindHelm(fleet, inactive) {
   }
   window.addEventListener('blur', release)
   window.addEventListener('keydown', e => {
-    if (e.repeat || inactive() || e.altKey || e.metaKey || e.ctrlKey ||
-        !buttons.some(b => b.dataset.code === e.code)) return
+    if (e.repeat || inactive() || e.altKey || e.metaKey || e.ctrlKey) return
+    if (e.code === 'KeyP') return pilot.click()
+    if (e.code === 'KeyE') return seat.click()
+    if (!buttons.some(b => !b.disabled && b.dataset.code === e.code)) return
     held.set(e.code, e.code)
     update()
   })
