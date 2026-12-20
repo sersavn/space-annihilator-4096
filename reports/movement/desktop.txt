@@ -1,0 +1,39 @@
+54
+986349568
+GPU 54%  VRAM 986349568
+AMD Radeon Graphics (RADV RENOIR) Vulkan | 1920x1080 | 6 threads
+Viewport 1854x1003
+Viewport 1920x1043
+Viewport 1920x1080
+GPU 59%  VRAM 1012060160
+4096 ships  |  59.2 FPS  |  59.2 Hz  |  step 0.098 ms  |  p99 47.06 ms  |  tick 60
+GPU 53%  VRAM 1009954816
+4096 ships  |  60.0 FPS  |  60.0 Hz  |  step 0.082 ms  |  p99 16.74 ms  |  tick 121
+GPU 52%  VRAM 1008828416
+4096 ships  |  60.0 FPS  |  60.0 Hz  |  step 0.111 ms  |  p99 16.96 ms  |  tick 182
+GPU 52%  VRAM 1007255552
+4096 ships  |  60.0 FPS  |  60.0 Hz  |  step 0.086 ms  |  p99 16.71 ms  |  tick 242
+GPU 51%  VRAM 1007255552
+4096 ships  |  60.0 FPS  |  60.0 Hz  |  step 0.118 ms  |  p99 16.73 ms  |  tick 302
+GPU 62%  VRAM 1009348608
+4096 ships  |  60.0 FPS  |  60.0 Hz  |  step 0.190 ms  |  p99 18.56 ms  |  tick 363
+GPU 52%  VRAM 1009348608
+4096 ships  |  60.0 FPS  |  60.0 Hz  |  step 0.086 ms  |  p99 16.73 ms  |  tick 423
+GPU 51%  VRAM 1009348608
+4096 ships  |  60.0 FPS  |  60.0 Hz  |  step 0.092 ms  |  p99 16.71 ms  |  tick 484
+GPU 51%  VRAM 1011445760
+4096 ships  |  60.0 FPS  |  60.0 Hz  |  step 0.090 ms  |  p99 16.72 ms  |  tick 544
+GPU 48%  VRAM 1011445760
+4096 ships  |  60.0 FPS  |  60.0 Hz  |  step 0.087 ms  |  p99 16.71 ms  |  tick 605
+GPU 46%  VRAM 1011445760
+4096 ships  |  60.0 FPS  |  60.0 Hz  |  step 0.093 ms  |  p99 16.71 ms  |  tick 665
+GPU 54%  VRAM 1011445760
+4096 ships  |  60.0 FPS  |  60.0 Hz  |  step 0.094 ms  |  p99 16.77 ms  |  tick 725
+GPU 49%  VRAM 1011445760
+4096 ships  |  60.0 FPS  |  60.0 Hz  |  step 0.086 ms  |  p99 16.71 ms  |  tick 786
+GPU 47%  VRAM 1007251456
+4096 ships  |  60.0 FPS  |  60.0 Hz  |  step 0.085 ms  |  p99 16.71 ms  |  tick 847
+GPU 50%  VRAM 1011445760
+4096 ships  |  60.0 FPS  |  60.0 Hz  |  step 0.110 ms  |  p99 16.76 ms  |  tick 907
+GPU 66%  VRAM 1014726656
+wall=16.34 cpu=9% peak_rss=94916 KiB

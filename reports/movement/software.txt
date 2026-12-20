@@ -1,0 +1,2 @@
+4096 ships  |  4.8 FPS  |  60.6 Hz  |  step 0.019 ms  |  p99 300.40 ms  |  tick 123
+ok 4096 ships  |  16.3 FPS  |  59.4 Hz  |  step 0.023 ms  |  p99 79.50 ms  |  tick 275

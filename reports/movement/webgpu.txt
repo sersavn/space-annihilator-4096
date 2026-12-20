@@ -1,0 +1,3 @@
+[ 'amd', 'rdna-2', '', false ]
+4096 ships  |  60.0 FPS  |  60.0 Hz  |  step 0.038 ms  |  p99 17.20 ms  |  tick 120
+ok 4096 ships  |  60.5 FPS  |  59.5 Hz  |  step 0.020 ms  |  p99 16.90 ms  |  tick 225
