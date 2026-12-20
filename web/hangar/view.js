@@ -70,6 +70,13 @@ function follow(camera,ship,model) {
   camera.rotateX(-Math.atan(elevation))
 }
 
+// Keep the reference plane below the entire roll envelope at spawn.
+function gridHeight({ data, centerOfMass }) {
+  const radius = [0,1].map(i => Math.max(centerOfMass[i] - data.bounds[i]/2,
+    data.bounds[i+3]/2 - centerOfMass[i]))
+  return -Math.hypot(...radius) - 3
+}
+
 export function viewer(canvas) {
   const {renderer,scene,camera,orbit,ship,grid} = stage(canvas)
   let model, layer, floor, flying = false
@@ -98,7 +105,7 @@ export function viewer(canvas) {
     model = next
     ship.geometry.dispose()
     ship.geometry = geometry(model,top)
-    floor = -model.height/2 - 3
+    floor = gridHeight(model)
     if (changed) reset()
     else draw()
   }

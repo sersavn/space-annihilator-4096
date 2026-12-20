@@ -44,5 +44,7 @@
   {"id":"CFG-07","area":"contracts","title":"Поперечная тяга складывается векторно, тормоз действует против движения независимо от носа","suite":"rust","test":"sortie::tests::perpendicular_burn_adds_vectors_and_brake_ignores_heading","weight":6,"priority":9,"level":2},
   {"id":"CFG-08","area":"contracts","title":"Боковой манёвр ограничен общей тягой и сохраняет основной вектор после отпускания","suite":"rust","test":"sortie::tests::temporary_strafe_cannot_rotate_cruise_or_exceed_thrust","weight":6,"priority":9,"level":2},
   {"id":"DET-08","area":"determinism","title":"Тяга под углом 120° даёт расчётную траекторию при 15, 30, 60 и 144 FPS","suite":"rust","test":"sortie::tests::oblique_burn_matches_vector_sum_at_all_frame_rates","weight":5,"priority":8,"level":2},
+  {"id":"CFG-09","area":"contracts","title":"У всех восьми корпусов ось крена проходит через центр масс","suite":"hangar","test":"all eight hulls roll around their mass centre","weight":5,"priority":8,"level":2},
+  {"id":"CFG-10","area":"contracts","title":"Крен Q/E сохраняет траекторию центра масс и направление носа","suite":"rust","test":"sortie::tests::rolling_keeps_mass_centre_on_its_inertial_path","weight":5,"priority":8,"level":2},
   {"id":"REV-01","area":"manual","title":"Независимое ревью текущей версии","manual":"Сверить влияние изменений с результатами тестов и сохранить решение в feedback.json.","weight":6,"priority":8,"level":1}
 ]

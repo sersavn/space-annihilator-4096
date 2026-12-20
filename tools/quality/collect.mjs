@@ -43,7 +43,7 @@ export function collect(mode,dir,affected,analysis){
     if(mode==="fast" && ["performance","ships","wasm","websafe","helmParity"].includes(id)) continue;
     const start=Date.now();
     const {ok,output}=execute(command,dir+"/"+id+".txt",timeout);
-    const tap=["analysis","reference","dashboard"].includes(id);
+    const tap=["analysis","reference","dashboard","hangar"].includes(id);
     const tests=id==="rust"?readRust(output):tap?readTap(output):[];
     const valid=!(tap||id==="rust") || tests.length && tests.every(t=>t.status==="pass");
     const measured=id!=="performance" || (

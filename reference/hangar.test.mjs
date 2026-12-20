@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { files, profile, surface } from '../web/hangar/catalog.mjs'
+import { files, profile, surface, localCell } from '../web/hangar/catalog.mjs'
 
 const json = path => JSON.parse(readFileSync(new URL('../'+path, import.meta.url),'utf8'))
 const spec = json('web/hangar/properties.json')
@@ -37,4 +37,32 @@ test('a cut exposes a new roof and preserves cells at negative coordinates', () 
   assert.equal(faces(0).length,10)
   assert.deepEqual(faces(-1),[0,1,2,3,4,5].map(side => [0,side]))
   assert.deepEqual(faces(-2),[])
+})
+
+test('an asymmetric module shifts the pivot towards its mass', () => {
+  const data = { name:'XS - Offset', bounds:[0,-1,0,2,1,2],
+    modules:[{name:'Engine', massPerVolume:2400}],
+    parts:[0,-1,0,0,-1, 1,0,1,0,0] }
+  const ship = profile(data,spec)
+  assert.deepEqual(ship.centerOfMass,[.625,.125,.625])
+  assert.deepEqual(localCell(ship,0),[-.375,-.375,-.375])
+  assert.deepEqual(localCell(ship,5),[.125,.125,.125])
+})
+
+test('all eight hulls roll around their mass centre', () => {
+  for (const file of files) {
+    const data = json('assets/ships/'+file+'.json')
+    const ship = profile(data,spec)
+    const moment = [0,0,0]
+    for (let i = 0; i < data.parts.length; i+=5) {
+      const mod = data.modules[data.parts[i+4]]
+      const kg = (mod?.massPerVolume ?? spec.moduleKgPerM3[mod?.name] ?? spec.hullKgPerM3)/8
+      const [x,y,z] = localCell(ship,i)
+      // A quarter-turn about local Z maps (x,y,z) to (-y,x,z).
+      moment[0] -= kg*y
+      moment[1] += kg*x
+      moment[2] += kg*z
+    }
+    assert.ok(Math.hypot(...moment)/ship.mass < 1e-9,ship.name)
+  }
 })

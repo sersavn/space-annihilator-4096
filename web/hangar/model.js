@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { surface } from './catalog.mjs'
+import { surface, localCell } from './catalog.mjs'
 
 const cube = new T.BoxGeometry(.5, .5, .5)
 const { position, normal, uv } = cube.attributes
@@ -10,17 +10,17 @@ function palette({ modules, appearance: a }) {
   return (material, module) => colors[module < 0 ? material : module + 4] ?? colors[0]
 }
 
-export function geometry({ data }, top) {
-  const { parts: p, bounds: b } = data
-  const center = b.slice(3).map((max, i) => (max + b[i] - 1) / 4)
+export function geometry(model, top) {
+  const { data } = model
+  const { parts: p } = data
   const color = palette(data)
   const points = [], normals = [], colors = [], coords = [], indices = []
   surface(data, top, (i, face) => {
+    const [x,y,z] = localCell(model,i)
     const c = color(p[i+3], p[i+4])
     const base = points.length / 3
     for (let v = face * 4; v < face * 4 + 4; v++) {
-      points.push(p[i]/2 - center[0] + position.getX(v),
-        p[i+1]/2 - center[1] + position.getY(v), p[i+2]/2 - center[2] + position.getZ(v))
+      points.push(x + position.getX(v), y + position.getY(v), z + position.getZ(v))
       normals.push(normal.getX(v), normal.getY(v), normal.getZ(v))
       coords.push(uv.getX(v), uv.getY(v))
       colors.push(c.r, c.g, c.b)

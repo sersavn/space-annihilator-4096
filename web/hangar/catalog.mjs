@@ -1,18 +1,37 @@
 export const files = ['XS', 'finch', 'swift', 'kite', 'puffin', 'manta', 'M', 'meridian']
 
+// Blueprint coordinates identify the lower corner of a half-metre cell.
+const cellCenter = coordinate => (coordinate + .5) / 2
+
 // Intact ships only. Each module cell replaces one 0.5 m hull cube.
 export function profile(data, spec) {
   const { parts, bounds, modules } = data
   const [size, name] = data.name.split(' - ')
   const [width, height, length] = bounds.slice(3).map((max, i) => (max - bounds[i]) / 2)
+  const moment = [0,0,0]
   let mass = 0, thrust = 0
   for (let i = 4; i < parts.length; i += 5) {
     const module = modules[parts[i]]
     const density = module?.massPerVolume ?? spec.moduleKgPerM3[module?.name]
-    mass += (Number.isFinite(density) && density > 0 ? density : spec.hullKgPerM3) / 8
+    const kg = (Number.isFinite(density) && density > 0 ? density : spec.hullKgPerM3) / 8
+    mass += kg
+    for (let axis = 0; axis < 3; axis++) {
+      moment[axis] += kg * cellCenter(parts[i-4+axis])
+    }
     if (module?.name === 'Engine') thrust += spec.thrustNewtonsPerM3 / 8
   }
-  return { data, name, size, width, height, length, mass, thrust }
+  if (!(mass > 0) || !Number.isFinite(mass)) throw Error('Некорректная масса корабля')
+  const centerOfMass = moment.map(value => value / mass)
+  return { data, name, size, width, height, length, mass, thrust, centerOfMass }
+}
+
+// The full intact hull defines the origin even when inspecting a cutaway.
+export function localCell({data, centerOfMass}, i) {
+  return [
+    cellCenter(data.parts[i]) - centerOfMass[0],
+    cellCenter(data.parts[i+1]) - centerOfMass[1],
+    cellCenter(data.parts[i+2]) - centerOfMass[2]
+  ]
 }
 
 // Pad all six sides so neighbours never wrap across rows, even at negative Y.

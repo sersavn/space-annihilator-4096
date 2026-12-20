@@ -225,4 +225,19 @@ mod tests {
             assert!((s.speed() - 6.).abs() < 1e-9);
         }
     }
+
+    #[test]
+    fn rolling_keeps_mass_centre_on_its_inertial_path() {
+        let mut s = Sortie::launch(1., 6.).unwrap();
+        s.steer(0.7, -0.3);
+        let forward = s.attitude * DVec3::NEG_Z;
+        s.advance(1., 1, 0, 0);
+        let start = s.position;
+        for (i, roll) in [1, 1, -1, -1].into_iter().enumerate() {
+            s.advance(1., 0, 0, roll);
+            let expected = start + forward * (6. * (i + 1) as f64);
+            assert!(s.position.abs_diff_eq(expected, 1e-10));
+            assert!((s.attitude * DVec3::NEG_Z).abs_diff_eq(forward, 1e-10));
+        }
+    }
 }
