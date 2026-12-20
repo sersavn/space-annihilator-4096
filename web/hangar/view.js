@@ -53,25 +53,33 @@ function referenceGrid() {
   return grid
 }
 
-function frameShip(camera,orbit,model,flying) {
+function frameShip(camera,orbit,model) {
   const radius = Math.hypot(model.width,model.height,model.length)/2
   const distance = radius * 4.1 / Math.min(1,camera.aspect)
   orbit.minDistance = radius * .7
   orbit.maxDistance = distance * 3
-  camera.position.set(...(flying ? [.22,.42,1] : [1,.74,-.8]))
-    .setLength(distance * (flying ? 1.35 : 1))
+  camera.position.set(1,.74,-.8).setLength(distance)
   orbit.update()
+}
+
+function follow(camera,ship,model) {
+  const distance = Math.hypot(model.width,model.height,model.length)*2.35/Math.min(1,camera.aspect)
+  const elevation = .35
+  camera.position.set(0,elevation,1).setLength(distance).applyQuaternion(ship.quaternion)
+  camera.quaternion.copy(ship.quaternion)
+  camera.rotateX(-Math.atan(elevation))
 }
 
 export function viewer(canvas) {
   const {renderer,scene,camera,orbit,ship,grid} = stage(canvas)
-  let model, layer, flying = false
+  let model, layer, floor, flying = false
   function draw() {
     if (model) renderer.render(scene,camera)
   }
   function reset() {
     if (!model) return
-    frameShip(camera,orbit,model,flying)
+    if (flying) return
+    frameShip(camera,orbit,model)
     draw()
   }
   orbit.addEventListener('change',draw)
@@ -90,22 +98,23 @@ export function viewer(canvas) {
     model = next
     ship.geometry.dispose()
     ship.geometry = geometry(model,top)
-    grid.position.y = -model.height/2 - 3
+    floor = -model.height/2 - 3
     if (changed) reset()
     else draw()
   }
   function flight(active) {
     flying = grid.visible = active
-    ship.rotation.y = 0
-    grid.position.x = grid.position.z = 0
+    orbit.enabled = !active
+    ship.quaternion.identity()
+    grid.position.set(0,floor,0)
     reset()
   }
-  function move(x,z,yaw) {
-    // Camera and ship share a floating origin. The grid stays fixed in world space.
-    grid.position.x = -(x % 5)
-    grid.position.z = -(z % 5)
-    ship.rotation.y = -yaw
+  function move([x,y,z],orientation) {
+    grid.position.set(-(x%5),floor-y,-(z%5))
+    ship.quaternion.fromArray(orientation)
+    follow(camera,ship,model)
     draw()
+    return new T.Euler().setFromQuaternion(ship.quaternion,'YXZ').z*180/Math.PI
   }
   return {select,reset,flight,move}
 }

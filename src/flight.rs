@@ -87,21 +87,6 @@ impl Flight {
         Self::from_profile(p)
     }
 
-    pub fn catalog(
-        mass_kg: f64,
-        thrust_n: f64,
-        width_m: f64,
-        length_m: f64,
-    ) -> Result<Self, String> {
-        Self::from_profile(Profile {
-            mass_kg,
-            thrust_n,
-            width_m,
-            length_m,
-            pilot_ready: false,
-        })
-    }
-
     fn from_profile(p: Profile) -> Result<Self, String> {
         let power = p.thrust_n / p.mass_kg / 6.;
         if ![p.mass_kg, p.thrust_n, p.width_m, p.length_m, power]

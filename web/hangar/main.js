@@ -1,3 +1,4 @@
+import { steering } from './steering.js'
 import init, { Sortie } from 'engine'
 import { files, profile } from './catalog.mjs'
 import { thumbnail } from './model.js'
@@ -41,19 +42,25 @@ function choose(next) {
 
 function advance(now) {
   if (!flight) return
-  const down = key => pressed.has('Key'+key)
-  flight.advance(last ? (now-last)/1000 : 0,down('W'),down('S'),down('A'),down('D'))
+  const axis = (a,b) => Number(pressed.has('Key'+a))-Number(pressed.has('Key'+b))
+  flight.advance(last ? (now-last)/1000 : 0,axis('W','S'),axis('D','A'),axis('Q','E'))
   last = now
 }
 
 function frame() {
   advance(performance.now())
-  const x = flight.x(), z = flight.z(), yaw = flight.yaw()
-  view.move(x,z,yaw)
-  const values = [fmt(flight.speed())+' м/с',fmt((yaw*180/Math.PI%360+360)%360)+'°',fmt(x)+' м',fmt(z)+' м']
+  const position = flight.position()
+  const bank = view.move(position,flight.orientation())
+  const values = [fmt(flight.speed())+' м/с',fmt(flight.target())+' м/с',
+    fmt(bank)+'°', ...Array.from(position,n => fmt(n)+' м')]
   el('stats').querySelectorAll('dd').forEach((dd,i) => {dd.textContent = values[i]})
   animation = requestAnimationFrame(frame)
 }
+
+const steer = steering(el('scene'),el('hint'),(dx,dy) => {
+  advance(performance.now())
+  flight.steer(dx*.003,-dy*.003)
+})
 
 function toggle() {
   clearKeys()
@@ -64,13 +71,15 @@ function toggle() {
     choose(ship)
   } else {
     if (!el('level').hidden) inspect(false)
-    flight = Sortie.launch(ship.mass,ship.thrust,ship.width,ship.length)
+    flight = Sortie.launch(ship.mass,ship.thrust)
     el('mode').textContent = 'Пробный полёт'
-    stats([['Скорость',''],['Курс',''],['X',''],['Z','']])
+    stats([['Скорость',''],['Задано',''],['Крен',''],['X',''],['Y',''],['Z','']])
     last = performance.now()
     animation = requestAnimationFrame(frame)
   }
+  steer(!!flight)
   view.flight(!!flight)
+  el('toolbar').hidden = !!flight
   el('dock').hidden = el('outer').hidden = el('slice').hidden = !!flight
   el('keys').hidden = !flight
   el('launch').textContent = flight ? '← Вернуться в ангар' : 'Начать полёт →'

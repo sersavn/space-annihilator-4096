@@ -37,7 +37,7 @@ export function collect(mode,dir,affected,analysis){
   save("architecture","npm run check:architecture",!analysis.issues.length,log);
   const ownership=analysis.issues.filter(i=>["exposed","syntax","missing-owner"].includes(i.rule));
   save("isolation","Проверка платформенных API",!analysis.issues.some(i=>["host-api","nondeterministic","syntax","unclassified"].includes(i.rule)),log);
-  save("ownership","World, Flight, Crew · видимость полей",!ownership.length,log);
+  save("ownership","World, Flight, Crew, Sortie, Inertia · видимость полей",!ownership.length,log);
   const rank=c=>c.command.some(arg=>affected.includes(arg)) || c.id==="rust" && affected.some(f=>f.endsWith(".rs"));
   for(const {id,command,timeout=120000} of [...config.checks].sort((a,b)=>Number(rank(b))-Number(rank(a)))){
     if(mode==="fast" && ["performance","ships","wasm","websafe","helmParity"].includes(id)) continue;

@@ -5,10 +5,12 @@ mod browser;
 mod crew;
 pub mod flight;
 mod gpu_setup;
+mod inertia;
 mod mesh;
 mod render;
 mod scene;
 pub mod simulation;
+pub mod sortie;
 mod telemetry;
 mod timing;
 
@@ -148,65 +150,4 @@ impl Player {
             )
         }))
     }
-}
-
-/// Single-ship simulation for the browser hangar. Coordinates are metres.
-#[cfg_attr(target_arch = "wasm32", wasm_bindgen::prelude::wasm_bindgen)]
-pub struct Sortie {
-    ship: flight::Flight,
-    clock: timing::Clock,
-}
-
-#[cfg_attr(target_arch = "wasm32", wasm_bindgen::prelude::wasm_bindgen)]
-impl Sortie {
-    pub fn launch(mass: f64, thrust: f64, width: f64, length: f64) -> Result<Self, String> {
-        Ok(Self {
-            ship: flight::Flight::catalog(mass, thrust, width, length)?,
-            clock: Default::default(),
-        })
-    }
-
-    pub fn advance(&mut self, seconds: f64, thrust: bool, brake: bool, left: bool, right: bool) {
-        self.ship.command(Command::Stick(Controls {
-            thrust,
-            brake,
-            left,
-            right,
-        }));
-        let elapsed = std::time::Duration::from_secs_f64(if seconds.is_finite() {
-            seconds.clamp(0., 1.)
-        } else {
-            0.
-        });
-        for _ in 0..self.clock.advance(elapsed) {
-            self.ship.step(flight::Contact::beacon());
-        }
-    }
-
-    pub fn x(&self) -> f64 {
-        self.ship.snapshot().position.x
-    }
-    pub fn z(&self) -> f64 {
-        self.ship.snapshot().position.y
-    }
-    pub fn yaw(&self) -> f64 {
-        self.ship.snapshot().yaw
-    }
-    pub fn speed(&self) -> f64 {
-        self.ship.snapshot().velocity.length()
-    }
-}
-
-#[test]
-fn sortie_uses_selected_drive_and_fixed_ticks() {
-    assert!(Sortie::launch(0., 1., 2., 3.).is_err());
-    let mut ship = Sortie::launch(2000., 6000., 5., 6.).unwrap();
-    for _ in 0..4 {
-        ship.advance(0.25, true, false, false, false);
-    }
-    assert!((ship.speed() - 3.).abs() < 1e-10);
-    assert!((ship.z() + 1.5).abs() < 1e-10);
-    ship.advance(1., false, true, false, true);
-    assert_eq!(ship.speed(), 0.);
-    assert!(ship.yaw() > 0.);
 }

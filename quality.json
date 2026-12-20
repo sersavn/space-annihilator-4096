@@ -237,6 +237,18 @@
       "pure": true
     },
     {
+      "name": "inertia",
+      "match": "^src/inertia[.]rs$",
+      "allow": [],
+      "pure": true
+    },
+    {
+      "name": "sortie",
+      "match": "^src/sortie[.]rs$",
+      "allow": ["clock", "inertia"],
+      "pure": true
+    },
+    {
       "name": "flight",
       "match": "^src/flight[.]rs$",
       "allow": ["crew", "clock"],

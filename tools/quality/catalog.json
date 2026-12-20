@@ -38,5 +38,11 @@
   {"id":"TST-09","area":"testing","title":"Окно телеметрии сбрасывается при паузе и учитывает успешные кадры","suite":"rust","test":"telemetry::pause_discards_samples_and_missed_frames_do_not_count","weight":4,"priority":6,"level":2},
   {"id":"TST-10","area":"testing","title":"Сброс часов ПК только при выходе из паузы","suite":"rust","test":"desktop::reset_clock_only_when_leaving_pause","weight":3,"priority":5,"level":2},
   {"id":"TST-11","area":"testing","title":"Замер с таймером продолжается при перекрытии окна","suite":"rust","test":"desktop::timed_measurement_ignores_occlusion","weight":3,"priority":5,"level":2},
+  {"id":"STA-06","area":"state","title":"Поля Sortie и Inertia закрыты. Запись скорости проходит через Inertia.apply","suite":"ownership","weight":6,"priority":9,"level":4},
+  {"id":"CFG-05","area":"contracts","title":"Свободный ход без тяги сохраняет мировой вектор при рыскании, тангаже и крене","suite":"rust","test":"sortie::tests::turning_preserves_world_motion_without_thrust","weight":8,"priority":10,"level":2},
+  {"id":"CFG-06","area":"contracts","title":"Задано вычисляется из вектора движения. Встречная тяга сначала гасит скорость","suite":"rust","test":"sortie::tests::opposite_thrust_crosses_zero_before_reversing","weight":8,"priority":10,"level":2},
+  {"id":"CFG-07","area":"contracts","title":"Поперечная тяга складывается векторно, тормоз действует против движения независимо от носа","suite":"rust","test":"sortie::tests::perpendicular_burn_adds_vectors_and_brake_ignores_heading","weight":6,"priority":9,"level":2},
+  {"id":"CFG-08","area":"contracts","title":"Боковой манёвр ограничен общей тягой и сохраняет основной вектор после отпускания","suite":"rust","test":"sortie::tests::temporary_strafe_cannot_rotate_cruise_or_exceed_thrust","weight":6,"priority":9,"level":2},
+  {"id":"DET-08","area":"determinism","title":"Тяга под углом 120° даёт расчётную траекторию при 15, 30, 60 и 144 FPS","suite":"rust","test":"sortie::tests::oblique_burn_matches_vector_sum_at_all_frame_rates","weight":5,"priority":8,"level":2},
   {"id":"REV-01","area":"manual","title":"Независимое ревью текущей версии","manual":"Сверить влияние изменений с результатами тестов и сохранить решение в feedback.json.","weight":6,"priority":8,"level":1}
 ]

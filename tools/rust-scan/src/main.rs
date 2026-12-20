@@ -43,7 +43,10 @@ impl<'ast> Visit<'ast> for Scan {
         visit::visit_impl_item_fn(self, item)
     }
     fn visit_item_struct(&mut self, item: &'ast syn::ItemStruct) {
-        if matches!(item.ident.to_string().as_str(), "World" | "Flight" | "Crew") {
+        if matches!(
+            item.ident.to_string().as_str(),
+            "World" | "Flight" | "Crew" | "Sortie" | "Inertia"
+        ) {
             println!("owner\t{}\t{}", item.span().start().line, item.ident);
             for f in &item.fields {
                 if !matches!(f.vis, syn::Visibility::Inherited) {
