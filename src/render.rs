@@ -5,6 +5,9 @@ use crate::{
 use glam::{Mat4, Vec3};
 use wgpu::{self as gpu, util::DeviceExt};
 
+// fleet.wgsl reads a vec4f per vertex and a second vec4f per ship.
+const VEC4_BYTES: u64 = size_of::<[f32; 4]>() as u64;
+
 pub struct Renderer {
     surface: gpu::Surface<'static>,
     device: gpu::Device,
@@ -45,42 +48,15 @@ impl Renderer {
             .ok_or("No surface format")?;
         surface.configure(&device, &config);
         let shader = device.create_shader_module(gpu::include_wgsl!("fleet.wgsl"));
-        let camera = buffer(&device, 64, gpu::BufferUsages::UNIFORM);
-        let instances = buffer(&device, COUNT as u64 * 16, gpu::BufferUsages::VERTEX);
-        let vertices = mesh::fighter();
-        let mesh = device.create_buffer_init(&gpu::util::BufferInitDescriptor {
-            label: Some("Delta"),
-            contents: bytemuck::cast_slice(&vertices),
-            usage: gpu::BufferUsages::VERTEX,
-        });
-        let sky = pipeline(&device, &shader, config.format, "sky_vertex", "sky", &[]);
-        let fleet = pipeline(
+        let instances = buffer(
             &device,
-            &shader,
-            config.format,
-            "ship",
-            "shade",
-            &[
-                gpu::VertexBufferLayout {
-                    array_stride: 16,
-                    step_mode: gpu::VertexStepMode::Vertex,
-                    attributes: &gpu::vertex_attr_array![0=>Float32x4],
-                },
-                gpu::VertexBufferLayout {
-                    array_stride: 16,
-                    step_mode: gpu::VertexStepMode::Instance,
-                    attributes: &gpu::vertex_attr_array![1=>Float32x4],
-                },
-            ],
+            COUNT as u64 * VEC4_BYTES,
+            gpu::BufferUsages::VERTEX,
         );
-        let group = device.create_bind_group(&gpu::BindGroupDescriptor {
-            label: None,
-            layout: &fleet.get_bind_group_layout(0),
-            entries: &[gpu::BindGroupEntry {
-                binding: 0,
-                resource: camera.as_entire_binding(),
-            }],
-        });
+        let (mesh, vertices) = fighter_mesh(&device);
+        let sky = pipeline(&device, &shader, config.format, "sky_vertex", "sky", &[]);
+        let fleet = fleet_pipeline(&device, &shader, config.format);
+        let (camera, group) = camera_binding(&device, &fleet);
         let info = adapter.get_info();
         Ok(Self {
             surface,
@@ -92,7 +68,7 @@ impl Renderer {
             sky,
             fleet,
             mesh,
-            vertices: vertices.len() as u32,
+            vertices,
             instances,
             poses: Vec::with_capacity(COUNT),
             adapter: format!("{} {:?}", info.name, info.backend),
@@ -204,4 +180,56 @@ fn pipeline(
         multiview: None,
         cache: None,
     })
+}
+
+fn fighter_mesh(device: &gpu::Device) -> (gpu::Buffer, u32) {
+    let vertices = mesh::fighter();
+    let mesh = device.create_buffer_init(&gpu::util::BufferInitDescriptor {
+        label: Some("Delta"),
+        contents: bytemuck::cast_slice(&vertices),
+        usage: gpu::BufferUsages::VERTEX,
+    });
+    (mesh, vertices.len() as u32)
+}
+
+fn fleet_pipeline(
+    device: &gpu::Device,
+    shader: &gpu::ShaderModule,
+    format: gpu::TextureFormat,
+) -> gpu::RenderPipeline {
+    pipeline(
+        device,
+        shader,
+        format,
+        "ship",
+        "shade",
+        &[
+            gpu::VertexBufferLayout {
+                array_stride: VEC4_BYTES,
+                step_mode: gpu::VertexStepMode::Vertex,
+                attributes: &gpu::vertex_attr_array![0=>Float32x4],
+            },
+            gpu::VertexBufferLayout {
+                array_stride: VEC4_BYTES,
+                step_mode: gpu::VertexStepMode::Instance,
+                attributes: &gpu::vertex_attr_array![1=>Float32x4],
+            },
+        ],
+    )
+}
+
+fn camera_binding(
+    device: &gpu::Device,
+    fleet: &gpu::RenderPipeline,
+) -> (gpu::Buffer, gpu::BindGroup) {
+    let camera = buffer(device, size_of::<Mat4>() as u64, gpu::BufferUsages::UNIFORM);
+    let group = device.create_bind_group(&gpu::BindGroupDescriptor {
+        label: None,
+        layout: &fleet.get_bind_group_layout(0),
+        entries: &[gpu::BindGroupEntry {
+            binding: 0,
+            resource: camera.as_entire_binding(),
+        }],
+    });
+    (camera, group)
 }

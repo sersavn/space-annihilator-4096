@@ -5,13 +5,13 @@ use std::{
 };
 use winit::{
     application::ApplicationHandler,
-    dpi::PhysicalSize,
     event::{MouseScrollDelta, WindowEvent},
-    event_loop::{ActiveEventLoop, ControlFlow, EventLoop},
-    window::{Fullscreen, Window, WindowId},
+    event_loop::{ActiveEventLoop, ControlFlow},
+    window::{Window, WindowAttributes, WindowId},
 };
 
-struct App {
+pub struct App {
+    attributes: WindowAttributes,
     session: Option<(Arc<Window>, Player, Instant)>,
     duration: Option<Duration>,
     zoom: f32,
@@ -19,6 +19,28 @@ struct App {
     next: Instant,
     uncapped: bool,
 }
+
+impl App {
+    pub fn new(attributes: WindowAttributes, duration: Option<Duration>, uncapped: bool) -> Self {
+        Self {
+            attributes,
+            session: None,
+            duration,
+            zoom: 1.,
+            paused: false,
+            next: Instant::now(),
+            uncapped,
+        }
+    }
+}
+
+// Only a real pause excludes elapsed time from the simulation and telemetry.
+fn update_occlusion(paused: &mut bool, hidden: bool, timed: bool) -> bool {
+    let was_paused = *paused;
+    *paused = hidden && !timed;
+    was_paused && !*paused
+}
+
 impl ApplicationHandler for App {
     fn about_to_wait(&mut self, events: &ActiveEventLoop) {
         if self.paused {
@@ -37,15 +59,11 @@ impl ApplicationHandler for App {
         if self.session.is_some() {
             return;
         }
-        let attrs = Window::default_attributes()
-            .with_title("Annihilator • Movement")
-            .with_inner_size(PhysicalSize::new(1920, 1080));
-        let attrs = if std::env::var_os("FLEET_FULLSCREEN").is_some() {
-            attrs.with_fullscreen(Some(Fullscreen::Borderless(None)))
-        } else {
-            attrs
-        };
-        let window = Arc::new(events.create_window(attrs).expect("Open window"));
+        let window = Arc::new(
+            events
+                .create_window(self.attributes.clone())
+                .expect("Open window"),
+        );
         let size = window.inner_size();
         let player =
             pollster::block_on(Player::new(window.clone().into(), size.width, size.height))
@@ -72,8 +90,7 @@ impl ApplicationHandler for App {
                 println!("Viewport {}x{}", size.width, size.height);
             }
             WindowEvent::Occluded(hidden) => {
-                self.paused = hidden && self.duration.is_none();
-                if !self.paused {
+                if update_occlusion(&mut self.paused, hidden, self.duration.is_some()) {
                     player.resume();
                     self.next = Instant::now();
                     window.request_redraw();
@@ -109,20 +126,23 @@ impl ApplicationHandler for App {
     }
 }
 
-pub fn run() {
-    let duration = std::env::var("FLEET_SECONDS")
-        .ok()
-        .map(|s| Duration::from_secs(s.parse().expect("FLEET_SECONDS must be an integer")));
-    let mut app = App {
-        session: None,
-        duration,
-        zoom: 1.,
-        paused: false,
-        next: Instant::now(),
-        uncapped: std::env::var_os("FLEET_UNCAPPED").is_some(),
-    };
-    EventLoop::new()
-        .expect("Create event loop")
-        .run_app(&mut app)
-        .expect("Run event loop");
+#[test]
+fn reset_clock_only_when_leaving_pause() {
+    let mut paused = false;
+    assert!(!update_occlusion(&mut paused, false, false));
+    assert!(!update_occlusion(&mut paused, true, false));
+    assert!(paused);
+    assert!(!update_occlusion(&mut paused, true, false));
+    assert!(update_occlusion(&mut paused, false, false));
+    assert!(!paused);
+    assert!(!update_occlusion(&mut paused, false, false));
+}
+
+#[test]
+fn timed_measurement_ignores_occlusion() {
+    let mut paused = false;
+    for hidden in [true, false, false] {
+        assert!(!update_occlusion(&mut paused, hidden, true));
+        assert!(!paused);
+    }
 }

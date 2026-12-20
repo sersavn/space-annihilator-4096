@@ -1,0 +1,99 @@
+{
+  "hz": 60,
+  "originalCalls": {
+    "checkpoints": [
+      {
+        "tick": 42,
+        "command": {
+          "thrust": 1
+        },
+        "mode": "manual",
+        "seated": true,
+        "speed": 4.431743240273,
+        "travel": 1.551110134095,
+        "orbitSpeed": 0,
+        "heading": 0,
+        "angle": 0,
+        "enemyLost": 0
+      },
+      {
+        "tick": 90,
+        "command": {
+          "brake": true
+        },
+        "mode": "manual",
+        "seated": true,
+        "speed": 0,
+        "travel": 2.714442734667,
+        "orbitSpeed": 0,
+        "heading": 0,
+        "angle": 0,
+        "enemyLost": 0
+      },
+      {
+        "tick": 210,
+        "command": {
+          "pilot": true,
+          "leaveSeat": true
+        },
+        "mode": "pilot",
+        "seated": false,
+        "speed": 5.979489286907,
+        "travel": 11.123215749197,
+        "orbitSpeed": -6.907591981775,
+        "heading": 0,
+        "angle": -0.10751489453,
+        "enemyLost": 1
+      }
+    ],
+    "modeWithoutPilot": "manual"
+  },
+  "fixedSteps": {
+    "checkpoints": [
+      {
+        "tick": 42,
+        "command": {
+          "thrust": 1
+        },
+        "mode": "manual",
+        "seated": true,
+        "speed": 4.431743240273,
+        "travel": 1.551110134095,
+        "orbitSpeed": 0,
+        "heading": 0,
+        "angle": 0,
+        "enemyLost": 0
+      },
+      {
+        "tick": 90,
+        "command": {
+          "brake": true
+        },
+        "mode": "manual",
+        "seated": true,
+        "speed": 0,
+        "travel": 2.714735839379,
+        "orbitSpeed": 0,
+        "heading": 0,
+        "angle": 0,
+        "enemyLost": 0
+      },
+      {
+        "tick": 210,
+        "command": {
+          "pilot": true,
+          "leaveSeat": true
+        },
+        "mode": "pilot",
+        "seated": false,
+        "speed": 5.98631652782,
+        "travel": 11.127219843879,
+        "orbitSpeed": -6.905045594292,
+        "heading": 0,
+        "angle": -0.107067913276,
+        "enemyLost": 1
+      }
+    ],
+    "modeWithoutPilot": "manual"
+  }
+}
