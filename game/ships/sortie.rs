@@ -31,6 +31,12 @@ pub struct Sortie {
 }
 
 impl Sortie {
+    pub fn storage_bytes(&self) -> usize {
+        self.world.storage_bytes()
+            + self.previous.capacity() * size_of::<Pose>()
+            + self.orders.capacity() * size_of::<Order>()
+    }
+
     pub fn launch(mass: f64, thrust: f64) -> Result<Self, String> {
         Self::with_seats(mass, thrust, &[[0.; 3]], 0)
     }

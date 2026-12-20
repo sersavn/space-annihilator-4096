@@ -3,9 +3,10 @@ export function steering(canvas, hint, turn) {
   const original = hint.textContent
   let active = false, drag
   function help() {
-    hint.textContent = !active ? original : document.pointerLockElement === canvas
+    const mouse = document.pointerLockElement === canvas
       ? 'Мышь — направление · Esc — освободить курсор'
       : 'Щелчок — захват мыши · Поворот перетаскиванием'
+    hint.textContent = active ? mouse+' · H — интерфейс' : original
   }
   canvas.addEventListener('pointerdown', e => {
     if (!active || document.pointerLockElement || e.button !== 0) return

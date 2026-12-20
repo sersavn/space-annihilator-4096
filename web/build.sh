@@ -8,7 +8,7 @@ out=${WEB_DIST:-dist}
 mkdir -p "$out/assets/ships" "$out/vendor" "$out/hangar"
 mkdir -p "$out/config"
 cp config/client.toml "$out/config/"
-cp web/index.html "$out/"
+cp web/index.html web/performance.css "$out/"
 cp assets/ships/*.json "$out/assets/ships/"
 cp web/hangar/benchmark.html web/hangar/index.html web/hangar/style.css "$out/hangar/"
 for folder in engine/platform/browser engine/platform/input engine/presentation/* game/ships; do

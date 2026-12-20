@@ -99,12 +99,12 @@ export function cabinModel(model,layout) {
   const gates = layout.doors.map((parts,i)=>[mesh(parts,gateMaterial),bulkhead(trim,model,i)])
   return {
     root,
-    show(orientation,{open,speed,target,walking,eyes}) {
+    show(orientation,{open,speed,target,walking,eyes,hidden}) {
       root.quaternion.copy(orientation)
       lamp.position.fromArray(eyes).applyQuaternion(orientation.clone().invert())
       gates.forEach(([gate,sign],i)=>{gate.visible = sign.visible = !(open & (1<<i))})
       chair.scale.y = walking ? .09 : 1
-      update(speed,target,walking)
+      update(speed,target,walking || hidden)
     },
     dispose() {
       root.removeFromParent()

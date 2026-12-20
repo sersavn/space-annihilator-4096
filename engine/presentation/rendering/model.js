@@ -4,7 +4,7 @@ import { surface, localCell } from '../../../game/ships/catalog.mjs'
 const cube = new T.BoxGeometry(.5, .5, .5)
 const { position, normal, uv } = cube.attributes
 
-function palette({ modules, appearance: a }) {
+export function palette({ modules, appearance: a }) {
   const hull = [a?.wall ?? '#c3d1de', '#677a93', '#36485e', '#29bcdf']
   const colors = [...hull, ...modules.map(m => m.color ?? '#e3a54a')].map(c => new T.Color(c))
   return (material, module) => colors[module < 0 ? material : module + 4] ?? colors[0]

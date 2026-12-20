@@ -86,7 +86,11 @@ impl World3d {
         blueprint: BlueprintId,
         centre: WorldPosition,
     ) -> Result<ShipId, String> {
-        self.spawn_moving(blueprint, centre, WorldVelocity::default())
+        self.spawn_moving(blueprint, centre, WorldVelocity::default(), 0.)
+    }
+
+    pub(crate) fn period(&self) -> Option<f64> {
+        self.periodic
     }
 
     pub(crate) fn periodic(rate: TickRate, side: f64) -> Self {
@@ -102,9 +106,12 @@ impl World3d {
         blueprint: BlueprintId,
         centre: WorldPosition,
         velocity: WorldVelocity,
+        yaw: f64,
     ) -> Result<ShipId, String> {
         let design = self.blueprint(blueprint).ok_or("Unknown blueprint")?;
-        let body = Body::new(centre, design.mass(), design.thrust())?.with_velocity(velocity)?;
+        let mut body =
+            Body::new(centre, design.mass(), design.thrust())?.with_velocity(velocity)?;
+        body.steer(yaw, 0.);
         let id = ShipId::new(self.slots.len());
         self.interiors.push(design.interior(id));
         self.slots.push(Some(self.bodies.len()));

@@ -96,18 +96,37 @@ nav canvas {display:block;width:100%;height:55px;object-fit:contain;margin-botto
 #formation input[type=checkbox] {width:16px;height:16px;margin:0;cursor:pointer}
 #pattern,#seed {background:#0e1b2b;border:1px solid var(--line);border-radius:6px;font:14px system-ui;padding:5px 8px;min-width:0;flex:1}
 #axes {border:0;padding:0;margin:0;justify-content:space-between}
-#axes:disabled {opacity:.45}
+#courses {justify-content:space-between}
+#axes:disabled,#courses label:has(:disabled) {opacity:.55}
 #seed {width:9em;font-family:monospace}
 #reroll {padding:2px 10px;color:var(--aqua)}
 @media(min-width:801px) and (max-height:950px) {
   aside:has(#formation:not([hidden])) {margin-block:10px}
   aside:has(#formation:not([hidden])) :is(dt,dd) {padding:5px 0}
   aside:has(#formation:not([hidden])) :is(h1,dl,#formation) {margin-block:0 10px}
-  #formation {row-gap:7px}
+  #formation {row-gap:5px}
 }
 @media(min-width:801px) and (max-height:850px) {
   nav {padding-block:8px}
   nav canvas {height:42px;margin-bottom:3px}
   aside:has(#formation:not([hidden])) h1 {font-size:34px}
   aside:has(#formation:not([hidden])) :is(#board,#launch) {padding:9px}
+}
+#lod {white-space:nowrap;margin-left:auto;padding:7px 11px}
+#detail {width:min(420px,94vw);border:1px solid #466477;border-radius:12px;background:#0b192b;color:#edf5ff;padding:22px}
+#detail::backdrop {background:#030811ae}
+#detail h2 {margin:0;font-size:22px}
+#detail p {color:var(--dim);font-size:14px;line-height:1.5}
+#detail label,#detail form>div {display:flex;align-items:center;gap:8px;font-size:14px;margin-top:10px}
+#detail input,#detail select {margin-left:auto;width:88px;font:15px monospace;background:#101f31;border:1px solid #466477;border-radius:5px;padding:7px}
+#detail select {width:136px}
+#detail form>div {justify-content:flex-end}
+#detail button[type=submit] {background:var(--aqua);color:#062022;font-weight:600}
+body.hide-ui {height:100dvh;overflow:hidden}
+.hide-ui > :not(main,#perf-mini),.hide-ui aside,.hide-ui main::after,.hide-ui #stage > :not(#scene) {display:none!important}
+.hide-ui #stage {min-height:0}
+.hide-ui #scene {width:100%;cursor:none}
+@media(max-width:950px) {
+  header {flex-wrap:wrap}
+  #lod {font-size:12px}
 }

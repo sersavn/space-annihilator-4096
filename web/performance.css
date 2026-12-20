@@ -1,0 +1,19 @@
+#perf-mini {
+  position:fixed;z-index:98;inset:80px auto auto 10px;pointer-events:none;
+  width:min(232px,94vw);padding:9px 12px;border:1px solid #47607988;
+  border-radius:8px;background:#040d19db;color:#bcd1df;font:12px/1.6 monospace;
+  font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:0
+}
+#perf-mini>div {display:flex;align-items:baseline;justify-content:space-between}
+#perf-mini strong {font-size:16px;color:#94f4dc}
+#perf-mini b {font-size:13px;color:#f1f8ff}
+#perf-mini svg {display:block;width:100%;height:30px;margin:3px 0;color:#8de9d3}
+#perf-mini.idle :is(span,section) {display:none}
+#perf-mini.idle strong {font-size:12px;font-weight:400}
+#perf-details {top:68px}
+body:has(#perf-mini:not([hidden])) #perf-details {top:210px}
+@media(max-width:960px){
+  #perf-mini {top:148px}
+  body:has(#perf-mini:not([hidden])) #perf-details {top:280px}
+}
+.hide-ui #perf-mini {top:10px}

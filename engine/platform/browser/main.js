@@ -70,10 +70,11 @@ function frame() {
   meter.frame(start)
   advance(start)
   flight.render_frame(interpolate,inside ? cockpit : external)
-  const interior = inside ? {eyes,walking:flight.on_foot(),open:flight.doors(),
+  const hidden=document.body.classList.contains('hide-ui')
+  const interior = inside ? {eyes,hidden,walking:flight.on_foot(),open:flight.doors(),
     speed:flight.speed(),target:flight.target()} : null
   if(fleet) flight.fleet_frames(interpolate,fleet.frames)
-  const bank = view.move(position,attitude,interior,fleet?.frames)
+  const bank = view.move(position,attitude,interior,fleet?.frames,hidden)
   proximity()
   const values = [fmt(flight.speed())+' м/с',fmt(flight.target())+' м/с',
     fmt(bank)+'°', ...Array.from(position,n => fmt(n)+' м')]
@@ -151,7 +152,7 @@ function action(code) {
 }
 
 function flightScene() {
-  meter.scene(fleetLabel()+ship.name+' · '+(flight.on_foot()?'Палуба':'Штурвал')+' · '+(inside?'1-е лицо':'Сзади')+(fleet?' · '+fleet.label:''))
+  meter.scene(fleetLabel()+ship.name+' · '+(flight.on_foot()?'Палуба':'Штурвал')+' · '+(inside?'1-е лицо':'Сзади')+(fleet?' · '+fleet.label+' · LOD '+fleet.lod.metres.join('/') :''))
 }
 
 function toggle(board = false,count=1) {
@@ -190,6 +191,7 @@ function toggle(board = false,count=1) {
   steer(!!flight)
   view.flight(!!flight,layout,fleet)
   el("formation").hidden=!!flight
+  el("lod").hidden=!!flight && !fleet
   if (flight) {
     flightScene()
     last = performance.now()
@@ -233,7 +235,7 @@ function controls() {
   el('slice').onclick = el('top').oninput = () => inspect(true)
   el('home').onclick = view.reset
   addEventListener('keydown', e => {
-    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
+    if (el('detail').open || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
     if (['KeyF','KeyR','KeyV','KeyT','KeyG'].includes(e.code)) action(e.code)
     else input(e.code,true)
   })
@@ -271,7 +273,7 @@ async function start() {
   memory = wasm.memory
   interpolate = await settings()
   const ships = catalog.map(data => profile(data,spec))
-  launch=fleetSettings(ships)
+  launch=fleetSettings(ships,()=>{if(fleet)flightScene()})
   for (const item of ships) {
     const button = document.createElement('button')
     button.dataset.name = item.name

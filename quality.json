@@ -357,9 +357,15 @@
       "pure": true
     },
     {
+      "name": "fleet_layout",
+      "match": "^game/ships/fleet_layout[.]rs$",
+      "allow": ["coordinates"],
+      "pure": true
+    },
+    {
       "name": "convoy",
       "match": "^game/ships/convoy[.]rs$",
-      "allow": ["world3d", "coordinates", "interior", "maneuvers", "clock","movement"],
+      "allow": ["world3d", "coordinates", "interior", "maneuvers", "clock","fleet_layout"],
       "pure": true
     },
     {

@@ -72,6 +72,12 @@ impl FleetPlan {
     pub fn new() -> Self {
         Self::default()
     }
+    pub fn opposing(&mut self, repeat: bool) {
+        self.0.opposing(repeat)
+    }
+    pub fn battle_groups(&mut self, repeat: bool) {
+        self.0.battle_groups(repeat)
+    }
     pub fn add(
         &mut self,
         mass: f64,

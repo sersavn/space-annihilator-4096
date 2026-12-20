@@ -204,3 +204,13 @@ test('live packets do not write files or evict archives, F4 saves once on stop',
   assert.deepEqual(restarted.snapshot(id).rows,saved)
   assert.equal(restarted.snapshot().list.length,20)
 })
+
+test('F7 sees intervals in order without adding them to telemetry packets',()=>{
+  const meter=sampler()
+  for(const t of [10,26,62,74])meter.frame(t)
+  let samples
+  const packet=meter.take(values=>{samples=[...values]})
+  assert.deepEqual(samples,[16,36,12])
+  assert.deepEqual(packet,{...distribution(samples),events:[]})
+  assert.deepEqual(meter.take(),{events:[]})
+})

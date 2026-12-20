@@ -5,13 +5,32 @@
 <title>Ангар · Space Annihilator 4096</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../performance.css">
 <script type="importmap">{"imports":{"engine":"../engine.js","orbit":"../vendor/OrbitControls.js","three":"../vendor/three.module.js"}}</script>
 <header>
   <svg width="36" height="36" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true"><path d="M18 1 34 32 18 24 2 32zm0 10-7 12 7-4 7 4z" fill-rule="evenodd"/></svg>
   <b>SPACE ANNIHILATOR <em>4096</em></b>
   <div id="dashboards"><a href="http://127.0.0.1:4186/" target="_blank" rel="noopener">Quality Dashboard ↗</a><a href="http://127.0.0.1:4187/" target="_blank" rel="noopener">Performance Dashboard ↗</a></div>
+  <button id="lod" aria-haspopup="dialog">LOD · Баланс</button>
   <a href="../">Стенд 2D</a>
 </header>
+<dialog id="detail" aria-labelledby="detail-title">
+  <form>
+    <h2 id="detail-title">Детализация флота</h2>
+    <p>Расстояние от камеры до других кораблей. Ваш корабль всегда отображается полностью.</p>
+    <label>Профиль <select id="preset">
+      <option value="performance">Скорость</option>
+      <option value="balanced" selected>Баланс</option>
+      <option value="quality">Качество</option>
+      <option value="custom">Свой</option>
+    </select></label>
+    <label>Полная модель до <input type="number" id="near" min="1" max="300" required> м</label>
+    <label>Средняя детализация до <input type="number" id="medium" min="2" max="3000" required> м</label>
+    <label>Низкая детализация до <input type="number" id="far" min="3" max="30000" required> м</label>
+    <p>Дальше виден силуэт корпуса. Чем больше дистанции, тем выше нагрузка на GPU.</p>
+    <div><button type="button">Отмена</button><button type="submit">Применить</button></div>
+  </form>
+</dialog>
 <main>
   <section id="stage" aria-label="Осмотр корабля">
     <canvas id="scene" aria-label="3D-модель корабля"></canvas>
@@ -40,6 +59,11 @@
       </select></label>
       <button id="fleet" disabled>К флоту →</button>
       <label class="wide"><input id="mixed" type="checkbox" checked>Случайные типы кораблей</label>
+      <div class="wide" id="courses">
+        <label><input type="checkbox" id="opposing">Встречные курсы</label>
+        <label><input type="checkbox" id="repeat" checked disabled>Повторять</label>
+      </div>
+      <label class="wide" hidden><input type="checkbox" id="groups" checked>Боевые группы · 4 волны</label>
       <label class="wide">Манёвры <select id="pattern">
         <option value="straight">Прямой полёт</option>
         <option value="drift" selected>В строю</option>
@@ -51,7 +75,7 @@
       </fieldset>
       <div class="wide seed"><label for="seed">Зерно</label><input id="seed" type="number" min="0" max="4294967295" step="1" required value="4096">
         <button id="reroll" title="Новое зерно" aria-label="Новое зерно">↻</button></div>
-      <span>Куб 30 км · Шаг 150 м · 100 м/с</span>
+      <span id="route">Куб 30 км · Шаг 150 м · 100 м/с</span>
     </div>
     <button id="board" hidden>Войти на борт</button>
     <button id="launch" disabled>Начать полёт →</button>
@@ -62,5 +86,6 @@
   <button data-key="KeyQ">Q ↶</button><button data-key="KeyA">A ←</button><button data-key="KeyW">W +</button>
   <button data-key="KeyS">S −</button><button data-key="KeyD">D →</button><button data-key="KeyE">E ↷</button>
 </div>
+<script type="module" src="../engine/platform/input/ui.js"></script>
 <script type="module" src="../engine/platform/browser/main.js"></script>
 </html>

@@ -1,28 +1,37 @@
 //! Fixed membership. Slot zero always belongs to the local player.
 use super::Sortie;
+#[path = "fleet_layout.rs"]
+mod fleet_layout;
+use fleet_layout::{Layout, Route};
 #[path = "maneuvers.rs"]
 mod maneuvers;
 use crate::{
-    interior::SeatId,
-    world3d::{Blueprint, Order, World3d},
+    interior::{SeatId, ShipId},
+    world3d::{Blueprint, PlayerId, World3d},
 };
 pub use maneuvers::{Behavior, Pattern};
 use space_core::{
     coordinates::{WorldPosition, WorldVelocity},
-    movement::Pose,
     timing::TickRate,
 };
 
-const SIDE: f64 = 30_000.;
-const SPACING: f64 = 150.;
-
 #[derive(Default)]
 pub struct FleetPlan {
+    route: Route,
     designs: Vec<(Blueprint, SeatId)>,
     weighted: Vec<usize>,
 }
 
 impl FleetPlan {
+    /// A crossing can be one pass or periodic.
+    pub fn opposing(&mut self, repeat: bool) {
+        self.route = Route::Wings { repeat };
+    }
+
+    pub fn battle_groups(&mut self, repeat: bool) {
+        self.route = Route::Groups { repeat };
+    }
+
     pub fn add(
         &mut self,
         mass: f64,
@@ -41,6 +50,15 @@ impl FleetPlan {
         Ok(())
     }
 
+    fn flagship(&self) -> usize {
+        self.designs
+            .iter()
+            .enumerate()
+            .max_by(|(_, a), (_, b)| a.0.mass().total_cmp(&b.0.mass()))
+            .map(|(i, _)| i)
+            .unwrap_or_default()
+    }
+
     pub fn launch(
         self,
         selected: usize,
@@ -48,12 +66,12 @@ impl FleetPlan {
         count: usize,
         behavior: Behavior,
     ) -> Result<Sortie, String> {
-        let (width, height, depth) = dimensions(count)?;
+        let flagship = self.flagship();
+        let layout = Layout::new(count, self.route)?;
         let helm = self.designs.get(selected).ok_or("Missing player ship")?.1;
-        let mut world = if count == 1 {
-            World3d::new(rate)
-        } else {
-            World3d::periodic(rate, SIDE)
+        let mut world = match layout.period() {
+            Some(side) => World3d::periodic(rate, side),
+            None => World3d::new(rate),
         };
         let ids = self
             .designs
@@ -61,23 +79,40 @@ impl FleetPlan {
             .map(|(b, _)| world.register(b))
             .collect::<Vec<_>>();
         let velocity = WorldVelocity([0., 0., if count == 1 { 0. } else { -100. }].into());
-        let id = world.spawn_moving(ids[selected], Default::default(), velocity)?;
+        let id = world.spawn_moving(ids[selected], Default::default(), velocity, 0.)?;
         let player = world.add_player();
         world
             .board(player, id, Some(helm))
             .ok_or("Cannot occupy helm")?;
-        populate(width, height, depth, |centre| {
+        layout.populate(|centre, reverse, leader| {
             let slot = world.snapshot().len();
-            let kind = self.weighted[behavior.pick(slot, self.weighted.len())];
-            world.spawn_moving(ids[kind], centre, velocity).map(|_| ())
+            let kind = if leader {
+                flagship
+            } else {
+                self.weighted[behavior.pick(slot, self.weighted.len())]
+            };
+            let motion = if reverse {
+                WorldVelocity(-velocity.0)
+            } else {
+                velocity
+            };
+            let yaw = if reverse { std::f64::consts::PI } else { 0. };
+            world.spawn_moving(ids[kind], centre, motion, yaw)?;
+            Ok(())
         })?;
+        Ok(Sortie::from_fleet(world, player, id, behavior))
+    }
+}
+
+impl Sortie {
+    fn from_fleet(world: World3d, player: PlayerId, id: ShipId, behavior: Behavior) -> Self {
         let orders = world
             .snapshot()
             .iter()
             .map(|s| s.order(s.controller, Default::default()))
             .collect();
         let previous = world.snapshot()[1..].iter().map(|s| s.pose).collect();
-        Ok(Sortie {
+        Self {
             previous,
             behavior,
             world,
@@ -85,23 +120,9 @@ impl FleetPlan {
             player,
             id,
             history: Default::default(),
-        })
+        }
     }
-}
 
-fn dimensions(count: usize) -> Result<(i32, i32, i32), String> {
-    Ok(match count {
-        1 => (1, 1, 1),
-        16 => (2, 2, 4),
-        64 => (4, 4, 4),
-        256 => (8, 4, 8),
-        1024 => (8, 8, 16),
-        4096 => (16, 16, 16),
-        _ => return Err("Unsupported fleet size".into()),
-    })
-}
-
-impl Sortie {
     pub fn at_scale(
         mass: f64,
         thrust: f64,
@@ -116,13 +137,7 @@ impl Sortie {
     }
 
     pub(super) fn period(&self) -> Option<f64> {
-        (self.orders.len() > 1).then_some(SIDE)
-    }
-
-    pub fn storage_bytes(&self) -> usize {
-        self.world.storage_bytes()
-            + self.previous.capacity() * size_of::<Pose>()
-            + self.orders.capacity() * size_of::<Order>()
+        self.world.period()
     }
 
     pub fn fleet_types(&self) -> Vec<u8> {
@@ -152,6 +167,8 @@ impl Sortie {
             return Err("Expected one pose per other ship".into());
         }
         let origin = self.frame(interpolate).ship.centre.0;
+        let period = self.period();
+        let nearest = |p: WorldPosition| period.map_or(p, |side| p.periodic(side));
         let alpha = if interpolate {
             self.clock().alpha()
         } else {
@@ -163,9 +180,10 @@ impl Sortie {
             .zip(out.as_chunks_mut::<7>().0)
         {
             let pose = ship.pose;
-            let step = WorldPosition(pose.centre.0 - prior.centre.0).periodic(SIDE);
-            let delta =
-                WorldPosition(pose.centre.0 - origin - step.0 * (1. - alpha)).periodic(SIDE);
+            let step = nearest(WorldPosition(pose.centre.0 - prior.centre.0));
+            let delta = nearest(WorldPosition(
+                pose.centre.0 - origin - step.0 * (1. - alpha),
+            ));
             dst[..3].copy_from_slice(&delta.0.as_vec3().to_array());
             let q = prior
                 .attitude
@@ -175,27 +193,6 @@ impl Sortie {
         }
         Ok(())
     }
-}
-
-fn populate(
-    width: i32,
-    height: i32,
-    depth: i32,
-    mut spawn: impl FnMut(WorldPosition) -> Result<(), String>,
-) -> Result<(), String> {
-    for z in 0..depth {
-        for y in 0..height {
-            for x in 0..width {
-                let offset = [x - width / 2, y - height / 2, depth / 4 - z];
-                if offset == [0; 3] {
-                    continue;
-                }
-                let centre = WorldPosition(offset.map(|n: i32| f64::from(n) * SPACING).into());
-                spawn(centre)?;
-            }
-        }
-    }
-    Ok(())
 }
 
 #[cfg(test)]

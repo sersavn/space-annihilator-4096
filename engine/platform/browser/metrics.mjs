@@ -60,8 +60,9 @@ export function sampler() {
     events.push({name,at})
     if (events.length>32) events.shift()
   }
-  function take() {
+  function take(onIntervals) {
     const data = {...distribution(intervals),events}
+    onIntervals?.(intervals)
     if(intervals.length && lowPointOne)data.lowPointOne=lowPointOne
     for (const [key,item] of Object.entries(work)) data[key] = item.total/item.n
     intervals = []

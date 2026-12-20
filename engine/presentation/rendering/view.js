@@ -64,7 +64,8 @@ export function viewer(canvas,meter) {
     grid.position.set(0,floor,0)
     reset()
   }
-  function move([x,y,z],orientation,interior,frames) {
+  function move([x,y,z],orientation,interior,frames,hidden=false) {
+    grid.visible=flying && !fleet && !hidden
     grid.position.set(-(x%5),floor-y,-(z%5))
     ship.quaternion.fromArray(orientation)
     cameras.update(model,interior)
