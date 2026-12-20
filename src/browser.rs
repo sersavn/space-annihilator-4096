@@ -12,6 +12,20 @@ impl Fleet {
         let player = Player::new(wgpu::SurfaceTarget::Canvas(canvas), w, h).await?;
         Ok(Self(player))
     }
+    pub async fn manual(canvas: web_sys::HtmlCanvasElement) -> Result<Fleet, JsValue> {
+        console_error_panic_hook::set_once();
+        let (w, h) = (canvas.width(), canvas.height());
+        let player = Player::manual(wgpu::SurfaceTarget::Canvas(canvas), w, h).await?;
+        Ok(Self(player))
+    }
+    pub fn controls(&mut self, thrust: bool, brake: bool, left: bool, right: bool) {
+        self.0.controls(super::Controls {
+            thrust,
+            brake,
+            left,
+            right,
+        });
+    }
     pub fn resize(&mut self, w: u32, h: u32) {
         self.0.resize(w, h);
     }

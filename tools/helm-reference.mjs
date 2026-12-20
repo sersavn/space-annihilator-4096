@@ -1,6 +1,7 @@
 // Optional cross-check against the sibling original, outside the engine build.
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {shipStats} from '../../space-annihilator/src/game/ship/index.js'
 import {Outbound} from '../../space-annihilator/src/game/sector/index.js'
 import {FirstDelivery} from '../../space-annihilator/src/firstDelivery.js'
 import {StoryCombat} from '../../space-annihilator/src/storyCombat.js'
@@ -16,6 +17,11 @@ function intercept() {
   story.tick(2.1)
   story.tick(11)
   story.combat = new StoryCombat(story, asset('public/ships/XS.json'), () => 0.5)
+  const {mass, thrust} = shipStats(story.ship)
+  assert.equal(mass, 68235)
+  assert.equal(thrust, 432000)
+  assert.equal(story.combat.helm.yawFactors[0], 1)
+  assert.deepEqual(story.ship.data.bounds, [5, -1, 3, 15, 6, 18])
   story.combat.toggleMount(0)
   story.combat.roll = () => 20
   return story

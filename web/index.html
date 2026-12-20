@@ -17,11 +17,27 @@ button {font:inherit;background:#142332;border:1px solid #395268;border-radius:5
 button:hover,button:focus-visible {border-color:#8bf0df;color:#8bf0df}
 .blue {color:#70d6ff}
 .red {color:#ff986c}
+[hidden] {display:none}
+a {color:#8bf0df;text-decoration:none;font:13px monospace}
+a:hover {text-decoration:underline}
+#keys {gap:6px}
+#keys button {touch-action:none;user-select:none;white-space:nowrap;padding:0 10px}
+#keys button[aria-pressed=true] {background:#8bf0df;color:#051521}
+@media(max-width:680px){
+  header,footer {padding:8px;gap:6px}
+  #keys button {padding:0 5px}
+  nav {gap:6px}
+  output {font-size:11px}
+}
 </style>
-<header><b>ANNIHILATOR <span> / 4096</span></b><output id="status">Загрузка WebGPU…</output></header>
+<header><b id="title">ANNIHILATOR <span> / 4096</span></b><output id="status">Загрузка WebGPU…</output></header>
 <canvas aria-label="Два встречных строя по 2048 кораблей"></canvas>
 <footer>
-<nav><span class="blue">◆ 2048</span> Движение флота <span class="red">2048 ◆</span></nav>
+<nav><a id="switch" href="?helm">Управлять Finch ↗</a><span id="formation"><span class="blue">◆ 2048</span> Движение флота <span class="red">2048 ◆</span></span></nav>
+<nav hidden id="keys" aria-label="Управление Finch">
+<button data-code="KeyA">A ←</button><button data-code="KeyW">W Тяга</button>
+<button data-code="KeyS">S Тормоз</button><button data-code="KeyD">D →</button>
+</nav>
 <nav><button id="pause">Пауза</button><button id="out" aria-label="Отдалить">−</button>
 <button id="reset" aria-label="Общий план">1.0×</button><button id="in" aria-label="Приблизить">+</button></nav>
 </footer>

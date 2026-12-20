@@ -1,27 +1,30 @@
-use annihilator_engine::Player;
-use std::{
-    sync::Arc,
-    time::{Duration, Instant},
-};
+use crate::session::Session;
+use std::time::{Duration, Instant};
 use winit::{
     application::ApplicationHandler,
     event::{MouseScrollDelta, WindowEvent},
     event_loop::{ActiveEventLoop, ControlFlow},
-    window::{Window, WindowAttributes, WindowId},
+    window::{WindowAttributes, WindowId},
 };
 
 pub struct App {
     attributes: WindowAttributes,
-    session: Option<(Arc<Window>, Player, Instant)>,
+    session: Option<Session>,
     duration: Option<Duration>,
     zoom: f32,
     paused: bool,
     next: Instant,
     uncapped: bool,
+    manual: bool,
 }
 
 impl App {
-    pub fn new(attributes: WindowAttributes, duration: Option<Duration>, uncapped: bool) -> Self {
+    pub fn new(
+        attributes: WindowAttributes,
+        duration: Option<Duration>,
+        uncapped: bool,
+        manual: bool,
+    ) -> Self {
         Self {
             attributes,
             session: None,
@@ -30,6 +33,7 @@ impl App {
             paused: false,
             next: Instant::now(),
             uncapped,
+            manual,
         }
     }
 }
@@ -47,9 +51,9 @@ impl ApplicationHandler for App {
             events.set_control_flow(ControlFlow::Wait);
             return;
         }
-        if let Some((window, _, _)) = &self.session {
+        if let Some(session) = &self.session {
             if self.uncapped || Instant::now() >= self.next {
-                window.request_redraw();
+                session.window.request_redraw();
             } else {
                 events.set_control_flow(ControlFlow::WaitUntil(self.next));
             }
@@ -59,71 +63,84 @@ impl ApplicationHandler for App {
         if self.session.is_some() {
             return;
         }
-        let window = Arc::new(
-            events
-                .create_window(self.attributes.clone())
-                .expect("Open window"),
-        );
-        let size = window.inner_size();
-        let player =
-            pollster::block_on(Player::new(window.clone().into(), size.width, size.height))
-                .expect("Initialize graphics");
-        println!(
-            "{} | {}x{} | {} threads",
-            player.adapter(),
-            size.width,
-            size.height,
-            rayon::current_num_threads()
-        );
-        window.request_redraw();
-        self.next = Instant::now();
-        self.session = Some((window, player, self.next));
+        let window = events
+            .create_window(self.attributes.clone())
+            .expect("Open window");
+        let session = Session::new(window, self.manual);
+        session.window.request_redraw();
+        self.next = session.start;
+        self.session = Some(session);
     }
     fn window_event(&mut self, events: &ActiveEventLoop, _id: WindowId, event: WindowEvent) {
-        let Some((window, player, start)) = &mut self.session else {
+        let Some(session) = &mut self.session else {
             return;
         };
         match event {
             WindowEvent::CloseRequested => events.exit(),
+            WindowEvent::KeyboardInput { event, .. }
+                if self.manual && !self.paused && !event.repeat =>
+            {
+                session.key(event);
+            }
+            WindowEvent::Focused(false) if self.manual => {
+                session.clear_input();
+            }
             WindowEvent::Resized(size) => {
-                player.resize(size.width, size.height);
+                session.player.resize(size.width, size.height);
                 println!("Viewport {}x{}", size.width, size.height);
             }
             WindowEvent::Occluded(hidden) => {
+                if hidden {
+                    session.clear_input();
+                }
                 if update_occlusion(&mut self.paused, hidden, self.duration.is_some()) {
-                    player.resume();
+                    session.player.resume();
                     self.next = Instant::now();
-                    window.request_redraw();
+                    session.window.request_redraw();
                 }
             }
             WindowEvent::MouseWheel { delta, .. } => {
-                let step = match delta {
-                    MouseScrollDelta::LineDelta(_, y) => y,
-                    MouseScrollDelta::PixelDelta(p) => p.y as f32 / 100.,
-                };
-                self.zoom = (self.zoom * 1.12_f32.powf(step)).clamp(1., 14.);
+                self.zoom = wheel_zoom(self.zoom, delta);
             }
             WindowEvent::RedrawRequested if !self.paused => {
-                let now = Instant::now();
-                if !self.uncapped && now < self.next {
+                if !frame_due(&mut self.next, self.uncapped) {
                     return;
                 }
-                let period = Duration::from_secs_f64(1. / 60.);
-                self.next += period;
-                if self.next <= now {
-                    self.next = now + period;
-                }
-                if let Some(line) = player.frame(self.zoom).expect("Draw fleet") {
-                    window.set_title(&format!("Annihilator • {line}"));
+                if let Some(line) = session.player.frame(self.zoom).expect("Draw fleet") {
+                    session.window.set_title(&format!("Annihilator • {line}"));
                     println!("{line}");
                 }
-                if self.duration.is_some_and(|d| start.elapsed() >= d) {
+                if self.duration.is_some_and(|d| session.start.elapsed() >= d) {
                     events.exit();
                 }
             }
             _ => {}
         }
     }
+}
+
+fn wheel_zoom(zoom: f32, delta: MouseScrollDelta) -> f32 {
+    let step = match delta {
+        MouseScrollDelta::LineDelta(_, y) => y,
+        MouseScrollDelta::PixelDelta(p) => p.y as f32 / 100.,
+    };
+    (zoom * 1.12_f32.powf(step)).clamp(1., 14.)
+}
+
+fn frame_due(next: &mut Instant, uncapped: bool) -> bool {
+    if uncapped {
+        return true;
+    }
+    let now = Instant::now();
+    if now < *next {
+        return false;
+    }
+    let period = Duration::from_secs_f64(1. / 60.);
+    *next += period;
+    if *next <= now {
+        *next = now + period;
+    }
+    true
 }
 
 #[test]

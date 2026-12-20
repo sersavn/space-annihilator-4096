@@ -216,7 +216,7 @@
     },
     {
       "name": "graphics",
-      "match": "^src/render[.]rs$",
+      "match": "^src/(render|gpu_setup)[.]rs$",
       "allow": [
         "world",
         "geometry"
@@ -235,7 +235,7 @@
     },
     {
       "name": "host",
-      "match": "^src/(desktop|main|browser)[.]rs$",
+      "match": "^src/(desktop|main|browser|session)[.]rs$",
       "allow": [
         "player"
       ],
