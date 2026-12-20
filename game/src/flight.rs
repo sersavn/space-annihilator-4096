@@ -1,10 +1,8 @@
 //! Planar flight in metres. X is starboard and -Z is forward at zero yaw.
-use crate::{
-    crew::{Authority, Crew, Pilot},
-    timing::HZ,
-};
+use crate::crew::{Authority, Crew, Pilot};
 use glam::DVec2;
 use serde::Deserialize;
+use space_core::timing::HZ;
 
 const DT: f64 = 1.0 / HZ as f64;
 

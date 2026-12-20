@@ -31,13 +31,18 @@ export function scanRust(paths) {
   return facts
 }
 
-// Resolve the engine's flat module tree, including grouped and renamed imports.
+// Each workspace crate has a flat module tree. Resolve a local name only
+// within its own crate. Cross-crate re-exports fall back to the public facade.
+const roots = new Map([
+  ['annihilator_engine','src'], ['space_core','engine/src'],
+  ['space_game','game/src'], ['space_view','presentation/src']
+])
 function dependency(file,path,known) {
   const [root,next]=path.split('::')
-  if(root==='annihilator_engine') return 'src/lib.rs'
-  const name=['crate','super','self'].includes(root)?next:root
-  if(known.has('src/'+name+'.rs')) return 'src/'+name+'.rs'
-  if(root==='super' && file==='src/browser.rs') return 'src/lib.rs'
+  const dir=roots.get(root) ?? posix.dirname(file)
+  const name=roots.has(root) || ['crate','super','self'].includes(root) ? next : root
+  if(known.has(dir+'/'+name+'.rs')) return dir+'/'+name+'.rs'
+  if(roots.has(root) || root==='super' && file==='src/browser.rs') return dir+'/lib.rs'
   return null
 }
 
@@ -52,7 +57,7 @@ export function rustAnalysis(sources,facts,rules=config){
       if(value>=limit) warnings.push({file,line,rule,detail:value+' ≥ '+limit})
     }
     if(!layer) report(1,'unclassified','Missing Rust layer')
-    const owner={world:'World',flight:'Flight',crew:'Crew',sortie:'Sortie',inertia:'Inertia'}[layer?.name]
+    const owner={world:'World',flight:'Flight',crew:'Crew',sortie:'Sortie',inertia:'Inertia',movement:'Body'}[layer?.name]
     if(owner && !facts.get(file).some(f=>f.kind==='owner' && f.value===owner)) report(1,'missing-owner',owner)
     const deps=new Set(), unique=new Set()
     for(const {kind,line,value} of facts.get(file)){
@@ -60,9 +65,7 @@ export function rustAnalysis(sources,facts,rules=config){
       if(kind==='test') {
         tests.push(file)
         const end=facts.get(file).find(f=>f.kind==='end' && f.line>=line && f.value===value)
-        const [first,...rest]=file.split('/')
-        const name=rest.join('/').replace(/\.rs$/,'').replaceAll('/','::')
-        const key=first+'/'+name+'/'+value
+        const key=file.slice(0,-3)+'/'+value
         if(end) testSources[key]=(testSources[key]??[]).concat(source.split('\n').slice(line-1,end.line).join('\n'))
       }
       if(kind==='syntax'||kind==='exposed') report(line,kind,value)
@@ -89,7 +92,7 @@ export function rustAnalysis(sources,facts,rules=config){
 
 export function architecture(){
   const js=config.roots.flatMap(dir=>files(dir,/\.[cm]?[jt]sx?$/))
-  const paths=files('src',/\.rs$/)
+  const paths=[...roots.values()].flatMap(root=>files(root,/\.rs$/))
   const sources=paths=>new Map(paths.map(path=>[path,read(path)]))
   const result=analyze(sources(js),config)
   const rust=rustAnalysis(sources(paths),scanRust(paths))

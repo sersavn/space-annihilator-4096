@@ -51,3 +51,32 @@ impl Fleet {
         Ok(self.0.frame(zoom)?)
     }
 }
+
+/// Keep JS array conversion and wasm-bindgen outside the simulation.
+#[wasm_bindgen]
+pub struct Sortie(super::sortie::Sortie);
+
+#[wasm_bindgen]
+impl Sortie {
+    pub fn launch(mass: f64, thrust: f64) -> Result<Self, String> {
+        super::sortie::Sortie::launch(mass, thrust).map(Self)
+    }
+    pub fn steer(&mut self, right: f64, up: f64) {
+        self.0.steer(right, up);
+    }
+    pub fn advance(&mut self, seconds: f64, throttle: i8, side: i8, roll: i8) {
+        self.0.advance(seconds, throttle, side, roll);
+    }
+    pub fn target(&self) -> f64 {
+        self.0.target()
+    }
+    pub fn speed(&self) -> f64 {
+        self.0.speed()
+    }
+    pub fn position(&self) -> Vec<f64> {
+        self.0.position().to_vec()
+    }
+    pub fn orientation(&self) -> Vec<f64> {
+        self.0.orientation().to_vec()
+    }
+}

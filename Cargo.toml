@@ -1,3 +1,8 @@
+[workspace]
+members = ["engine", "game", "presentation"]
+exclude = ["tools/rust-scan"]
+resolver = "2"
+
 [package]
 name = "annihilator-engine"
 version = "0.1.0"
@@ -9,10 +14,9 @@ crate-type = ["rlib", "cdylib"]
 
 [dependencies]
 wgpu = "24"
-bytemuck = { version = "1", features = ["derive"] }
-glam = "0.30"
-serde = { version = "1", features = ["derive"] }
-toml = "0.8"
+space-core = { path = "engine" }
+space-game = { path = "game" }
+space-view = { path = "presentation" }
 web-time = "1"
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
@@ -21,11 +25,13 @@ winit = {version = "0.30", default-features = false, features = ["x11", "rwh_06"
 pollster = "0.4"
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-wgpu = { version = "24", features = ["webgl"] }
 wasm-bindgen = "=0.2.114"
 wasm-bindgen-futures = "0.4"
 console_error_panic_hook = "0.1"
 web-sys = {version = "0.3", features = ["HtmlCanvasElement"]}
+
+[dev-dependencies]
+glam = "0.30"
 
 [profile.dev]
 debug = 0

@@ -129,7 +129,7 @@ const previous = last?.scoring.version===scoring.version ? last : undefined;
 const runs = performanceHistory(history,out);
 write(out+"/performance.json",{version:1,runs});
 const performance = snapshot.mode==="full" && snapshot.time===runs[0]?.time ? regressionResults(runs) : null;
-const data = {...snapshot,focusModule:"src/simulation.rs",archiveMetrics:movementArchive(),product:productRun,performance,navigation:nav,scoring,comparison,baselines,change,goals,stale,items,stats,areas,previous,history:history.slice(-50)};
+const data = {...snapshot,focusModule:"game/src/simulation.rs",archiveMetrics:movementArchive(),product:productRun,performance,navigation:nav,scoring,comparison,baselines,change,goals,stale,items,stats,areas,previous,history:history.slice(-50)};
 mkdirSync(out,{recursive:true});
 write(out+"/summary.json",data);
 

@@ -1,4 +1,5 @@
 //! World-space velocities in m/s. Orientation is never part of stored motion.
+use crate::coordinates::WorldVelocity;
 use glam::DVec3;
 
 pub(crate) enum Drive {
@@ -7,7 +8,7 @@ pub(crate) enum Drive {
     Burn(DVec3),
 }
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub(crate) struct Inertia {
     cruise: DVec3,
     strafe: DVec3,
@@ -18,19 +19,19 @@ impl Inertia {
         self.cruise.length()
     }
 
-    pub(crate) fn velocity(&self) -> DVec3 {
-        self.cruise + self.strafe
+    pub(crate) fn velocity(&self) -> WorldVelocity {
+        WorldVelocity(self.cruise + self.strafe)
     }
 
     // Both drives spend the same per-tick delta-v budget. Releasing a strafe
     // cancels only its own contribution, including after a turn.
-    pub(crate) fn apply(&mut self, drive: Drive, lateral: DVec3, budget: f64) {
+    pub(crate) fn apply(&mut self, drive: Drive, lateral: WorldVelocity, budget: f64) {
         let main = match drive {
             Drive::Coast => DVec3::ZERO,
             Drive::Brake => (-self.cruise).clamp_length_max(budget),
             Drive::Burn(forward) => forward * budget,
         };
-        let side = (lateral - self.strafe).clamp_length_max(budget);
+        let side = (lateral.0 - self.strafe).clamp_length_max(budget);
         let cost = main.length() + side.length();
         let share = if cost > budget { budget / cost } else { 1. };
         self.cruise += main * share;

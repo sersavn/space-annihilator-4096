@@ -3,7 +3,7 @@
 use rayon::prelude::*;
 use serde::Deserialize;
 
-pub use crate::timing::HZ;
+pub use space_core::timing::HZ;
 pub const COUNT: usize = 4096;
 #[derive(Deserialize)]
 struct Scenario {

@@ -1,48 +1,40 @@
-//! Hangar flight. Local forward is -Z, right is +X. Positions are metres.
-use crate::inertia::{Drive, Inertia};
-use crate::timing::{Clock, HZ};
-use glam::{DQuat, DVec3};
+//! Pilot controls for the hangar. Independent of the display and input devices.
+use space_core::{
+    movement::{Body, MotionCommand, Pose, Throttle},
+    timing::Clock,
+};
 use std::time::Duration;
 
-const DT: f64 = 1. / HZ as f64;
 const ROLL_RATE: f64 = std::f64::consts::FRAC_PI_2;
 const SIDE_SPEED: f64 = 5.;
 
-#[cfg_attr(target_arch = "wasm32", wasm_bindgen::prelude::wasm_bindgen)]
 pub struct Sortie {
     clock: Clock,
-    // World position of the mass centre. The mesh uses the same point as local zero.
-    position: DVec3,
-    motion: Inertia,
-    attitude: DQuat,
-    acceleration: f64,
+    body: Body,
 }
 
-#[cfg_attr(target_arch = "wasm32", wasm_bindgen::prelude::wasm_bindgen)]
+pub fn pilot_command(throttle: i8, side: i8, roll: i8) -> MotionCommand {
+    MotionCommand {
+        throttle: match throttle.cmp(&0) {
+            std::cmp::Ordering::Greater => Throttle::Burn,
+            std::cmp::Ordering::Less => Throttle::Brake,
+            std::cmp::Ordering::Equal => Throttle::Coast,
+        },
+        lateral_mps: side.signum() as f64 * SIDE_SPEED,
+        roll_rad_per_sec: roll.signum() as f64 * ROLL_RATE,
+    }
+}
+
 impl Sortie {
     pub fn launch(mass: f64, thrust: f64) -> Result<Self, String> {
-        let acceleration = thrust / mass;
-        if ![mass, thrust, acceleration]
-            .iter()
-            .all(|n| n.is_finite() && *n > 0.)
-        {
-            return Err("Invalid ship drive".into());
-        }
         Ok(Self {
             clock: Clock::default(),
-            position: DVec3::ZERO,
-            motion: Inertia::default(),
-            attitude: DQuat::IDENTITY,
-            acceleration,
+            body: Body::new(Default::default(), mass, thrust)?,
         })
     }
 
     pub fn steer(&mut self, right: f64, up: f64) {
-        if right.is_finite() && up.is_finite() {
-            self.attitude =
-                (self.attitude * DQuat::from_rotation_y(-right) * DQuat::from_rotation_x(up))
-                    .normalize();
-        }
+        self.body.steer(right, up);
     }
 
     pub fn advance(&mut self, seconds: f64, throttle: i8, side: i8, roll: i8) {
@@ -50,52 +42,33 @@ impl Sortie {
             return;
         }
         let elapsed = Duration::from_secs_f64(seconds.clamp(0., 1.));
+        let input = pilot_command(throttle, side, roll);
         for _ in 0..self.clock.advance(elapsed) {
-            self.step(
-                throttle.signum() as f64,
-                side.signum() as f64,
-                roll.signum() as f64,
-            );
+            self.body.step(input);
         }
     }
 
+    pub fn pose(&self) -> Pose {
+        self.body.pose()
+    }
     pub fn target(&self) -> f64 {
-        self.motion.target()
+        self.body.target()
     }
     pub fn speed(&self) -> f64 {
-        self.motion.velocity().length()
+        self.pose().velocity.0.length()
     }
-    pub fn position(&self) -> Vec<f64> {
-        self.position.to_array().to_vec()
+    pub fn position(&self) -> [f64; 3] {
+        self.pose().centre.0.to_array()
     }
-    pub fn orientation(&self) -> Vec<f64> {
-        self.attitude.to_array().to_vec()
-    }
-}
-
-impl Sortie {
-    fn step(&mut self, throttle: f64, side: f64, roll: f64) {
-        if roll != 0. {
-            self.attitude =
-                (self.attitude * DQuat::from_rotation_z(roll * ROLL_RATE * DT)).normalize();
-        }
-        let drive = if throttle > 0. {
-            Drive::Burn(self.attitude * DVec3::NEG_Z)
-        } else if throttle < 0. {
-            Drive::Brake
-        } else {
-            Drive::Coast
-        };
-        let lateral = self.attitude * DVec3::X * (side * SIDE_SPEED);
-        let before = self.motion.velocity();
-        self.motion.apply(drive, lateral, self.acceleration * DT);
-        self.position += (before + self.motion.velocity()) * (DT / 2.);
+    pub fn orientation(&self) -> [f64; 4] {
+        self.pose().attitude.quaternion().to_array()
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use glam::{DQuat, DVec3};
     use std::f64::consts::FRAC_PI_2;
 
     #[test]
@@ -105,7 +78,7 @@ mod tests {
         for _ in 0..4 {
             s.advance(0.25, 1, 0, 0);
         }
-        assert!((s.position.z + 1.5).abs() < 1e-10);
+        assert!((s.pose().centre.0.z + 1.5).abs() < 1e-10);
         s.advance(1., 0, 0, 0);
         assert!((s.speed() - 3.).abs() < 1e-10);
         s.advance(0.5, -1, 0, 0);
@@ -120,19 +93,24 @@ mod tests {
     fn roll_holds_and_rotates_temporary_lateral_thrust() {
         let mut s = Sortie::launch(1., 10.).unwrap();
         s.advance(1., 0, 0, 1);
-        let bank = s.attitude;
+        let bank = s.pose().attitude.quaternion();
         s.advance(1., 0, 1, 0);
         assert!(s
-            .motion
-            .velocity()
+            .pose()
+            .velocity
+            .0
             .abs_diff_eq(DVec3::Y * SIDE_SPEED, 1e-10));
         s.advance(1., 0, 0, 0);
         assert_eq!(s.speed(), 0.);
-        assert_eq!(s.attitude, bank);
+        assert_eq!(s.pose().attitude.quaternion(), bank);
         s.advance(1., 0, 0, -1);
-        assert!(s.attitude.abs_diff_eq(DQuat::IDENTITY, 1e-10));
+        assert!(s
+            .pose()
+            .attitude
+            .quaternion()
+            .abs_diff_eq(DQuat::IDENTITY, 1e-10));
         s.advance(1., 0, -1, 0);
-        assert!(s.motion.velocity().x < 0.);
+        assert!(s.pose().velocity.0.x < 0.);
     }
 
     #[test]
@@ -230,14 +208,14 @@ mod tests {
     fn rolling_keeps_mass_centre_on_its_inertial_path() {
         let mut s = Sortie::launch(1., 6.).unwrap();
         s.steer(0.7, -0.3);
-        let forward = s.attitude * DVec3::NEG_Z;
+        let forward = s.pose().attitude.quaternion() * DVec3::NEG_Z;
         s.advance(1., 1, 0, 0);
-        let start = s.position;
+        let start = s.pose().centre.0;
         for (i, roll) in [1, 1, -1, -1].into_iter().enumerate() {
             s.advance(1., 0, 0, roll);
             let expected = start + forward * (6. * (i + 1) as f64);
-            assert!(s.position.abs_diff_eq(expected, 1e-10));
-            assert!((s.attitude * DVec3::NEG_Z).abs_diff_eq(forward, 1e-10));
+            assert!(s.pose().centre.0.abs_diff_eq(expected, 1e-10));
+            assert!((s.pose().attitude.quaternion() * DVec3::NEG_Z).abs_diff_eq(forward, 1e-10));
         }
     }
 }

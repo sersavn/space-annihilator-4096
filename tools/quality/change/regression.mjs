@@ -10,7 +10,7 @@ import { readTap } from "../model.mjs";
 const folder="reports/quality/regressions";
 const [id,file,name]=process.argv.slice(2);
 if (!/^[a-z0-9][a-z0-9_-]{0,60}$/.test(id??"") ||
-    !/^((reference|quality-kit)\/[\w-]+\.test\.mjs|src\/\w+\.rs)$/.test(file??"") || !name)
+    !/^((reference|quality-kit)\/[\w-]+\.test\.mjs|(?:(?:engine|game|presentation)\/)?src\/\w+\.rs)$/.test(file??"") || !name)
   throw Error('Usage: npm run quality:regression -- bug-id reference/decisions.test.mjs "exact test title"');
 const target=folder+"/"+id+".json";
 const before=existsSync(target)?JSON.parse(readFileSync(target,"utf8")):null;
@@ -22,7 +22,7 @@ if(!suite || !testHash) throw Error("Provide a unique test in a tracked test mod
 if(before && (before.file!==file || before.name!==name || before.testHash!==testHash || before.green))
   throw Error("Use the same test and file for both runs. Use a new ID for a different case.");
 mkdirSync(folder,{recursive:true});
-const command=suite==="rust"?["cargo","test","--locked","--lib",name,"--","--exact"]:["node","--test-reporter=tap",file];
+const command=suite==="rust"?["cargo","test","--workspace","--locked","--lib",name,"--","--exact"]:["node","--test-reporter=tap",file];
 const result=execute(command,folder+"/"+id+"-probe.txt",600000);
 const tests=(suite==="rust"?readRust:readTap)(result.output);
 const matches=tests.filter(t=>t.name===name);

@@ -1,3 +1,4 @@
+import { frameShip, follow } from './camera.js'
 import * as T from 'three'
 import { OrbitControls } from 'orbit'
 import { geometry, panels } from './model.js'
@@ -53,23 +54,6 @@ function referenceGrid() {
   return grid
 }
 
-function frameShip(camera,orbit,model) {
-  const radius = Math.hypot(model.width,model.height,model.length)/2
-  const distance = radius * 4.1 / Math.min(1,camera.aspect)
-  orbit.minDistance = radius * .7
-  orbit.maxDistance = distance * 3
-  camera.position.set(1,.74,-.8).setLength(distance)
-  orbit.update()
-}
-
-function follow(camera,ship,model) {
-  const distance = Math.hypot(model.width,model.height,model.length)*2.35/Math.min(1,camera.aspect)
-  const elevation = .35
-  camera.position.set(0,elevation,1).setLength(distance).applyQuaternion(ship.quaternion)
-  camera.quaternion.copy(ship.quaternion)
-  camera.rotateX(-Math.atan(elevation))
-}
-
 // Keep the reference plane below the entire roll envelope at spawn.
 function gridHeight({ data, centerOfMass }) {
   const radius = [0,1].map(i => Math.max(centerOfMass[i] - data.bounds[i]/2,
@@ -119,7 +103,7 @@ export function viewer(canvas) {
   function move([x,y,z],orientation) {
     grid.position.set(-(x%5),floor-y,-(z%5))
     ship.quaternion.fromArray(orientation)
-    follow(camera,ship,model)
+    follow(camera,ship.quaternion,model)
     draw()
     return new T.Euler().setFromQuaternion(ship.quaternion,'YXZ').z*180/Math.PI
   }

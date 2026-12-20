@@ -1,9 +1,9 @@
-use crate::{
+use crate::gpu_setup::{buffer, fighter_mesh, pipeline, request_device, uniform_binding};
+use glam::{Mat4, Vec3};
+use space_game::{
     flight::Snapshot,
-    gpu_setup::{buffer, fighter_mesh, pipeline, request_device, uniform_binding},
     simulation::{Ship, COUNT},
 };
-use glam::{Mat4, Vec3};
 use wgpu as gpu;
 
 // fleet.wgsl reads a vec4f per vertex and a second vec4f per ship.

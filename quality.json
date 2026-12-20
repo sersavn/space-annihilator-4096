@@ -56,6 +56,9 @@
     "Cargo.toml",
     "Cargo.lock",
     "src",
+    "engine",
+    "game",
+    "presentation",
     "web",
     "examples",
     "config",
@@ -74,6 +77,12 @@
   ],
   "checks": [
     {
+      "id": "workspace",
+      "name": "Зависимости переносимого ядра",
+      "command": ["node", "tools/quality/workspace.mjs"],
+      "timeout": 600000
+    },
+    {
       "id": "helmParity",
       "name": "Finch · Native / Wasm / оригинал",
       "command": ["node", "tools/quality/helm-parity.mjs"],
@@ -84,6 +93,7 @@
       "command": [
         "cargo",
         "fmt",
+        "--all",
         "--check"
       ],
       "id": "format"
@@ -93,6 +103,7 @@
       "command": [
         "cargo",
         "clippy",
+        "--workspace",
         "--locked",
         "--all-targets",
         "--",
@@ -107,6 +118,7 @@
       "command": [
         "cargo",
         "test",
+        "--workspace",
         "--locked"
       ],
       "timeout": 600000,
@@ -117,6 +129,7 @@
       "command": [
         "cargo",
         "check",
+        "--workspace",
         "--locked",
         "--lib",
         "--target",
@@ -164,6 +177,7 @@
       "command": [
         "cargo",
         "clippy",
+        "--workspace",
         "--locked",
         "--all-targets",
         "--",
@@ -207,6 +221,7 @@
       "command": [
         "cargo",
         "clippy",
+        "--workspace",
         "--locked",
         "--lib",
         "--target",
@@ -220,43 +235,43 @@
   "rustLayers": [
     {
       "name": "world",
-      "match": "^src/simulation[.]rs$",
+      "match": "^game/src/simulation[.]rs$",
       "allow": ["clock"],
       "pure": true
     },
     {
       "name": "clock",
-      "match": "^src/timing[.]rs$",
+      "match": "^engine/src/timing[.]rs$",
       "allow": [],
       "pure": true
     },
     {
       "name": "crew",
-      "match": "^src/crew[.]rs$",
+      "match": "^game/src/crew[.]rs$",
       "allow": [],
       "pure": true
     },
     {
       "name": "inertia",
-      "match": "^src/inertia[.]rs$",
-      "allow": [],
+      "match": "^engine/src/inertia[.]rs$",
+      "allow": ["coordinates"],
       "pure": true
     },
     {
       "name": "sortie",
-      "match": "^src/sortie[.]rs$",
-      "allow": ["clock", "inertia"],
+      "match": "^game/src/sortie[.]rs$",
+      "allow": ["clock", "movement"],
       "pure": true
     },
     {
       "name": "flight",
-      "match": "^src/flight[.]rs$",
+      "match": "^game/src/flight[.]rs$",
       "allow": ["crew", "clock"],
       "pure": true
     },
     {
       "name": "scene",
-      "match": "^src/scene[.]rs$",
+      "match": "^game/src/scene[.]rs$",
       "allow": ["world", "flight", "crew", "clock"],
       "pure": true
     },
@@ -268,34 +283,68 @@
     },
     {
       "name": "geometry",
-      "match": "^src/mesh[.]rs$",
+      "match": "^presentation/src/mesh[.]rs$",
       "allow": [],
       "pure": true
     },
     {
       "name": "graphics",
-      "match": "^src/(render|gpu_setup)[.]rs$",
-      "allow": [
-        "world",
-        "flight", "geometry"
-      ],
+      "match": "^presentation/src/(render|gpu_setup)[.]rs$",
+      "allow": ["world", "flight", "geometry"],
+      "pure": false
+    },
+    {
+      "name": "api",
+      "match": "^src/lib[.]rs$",
+      "allow": ["game", "world", "sortie", "flight", "player"],
       "pure": false
     },
     {
       "name": "player",
-      "match": "^src/lib[.]rs$",
-      "allow": [
-        "scene", "crew", "flight", "telemetry", "graphics",
-        "clock"
-      ],
+      "match": "^src/player[.]rs$",
+      "allow": ["game", "scene", "flight", "telemetry", "graphics", "clock"],
       "pure": false
     },
     {
       "name": "host",
       "match": "^src/(desktop|main|browser|session)[.]rs$",
-      "allow": [
-        "player"
-      ],
+      "allow": ["api"],
+      "pure": false
+    },
+    {
+      "name": "coordinates",
+      "match": "^engine/src/coordinates[.]rs$",
+      "allow": [],
+      "pure": true
+    },
+    {
+      "name": "movement",
+      "match": "^engine/src/movement[.]rs$",
+      "allow": ["inertia", "coordinates", "clock"],
+      "pure": true
+    },
+    {
+      "name": "core",
+      "match": "^engine/src/lib[.]rs$",
+      "allow": ["movement", "clock", "coordinates"],
+      "pure": true
+    },
+    {
+      "name": "fleet",
+      "match": "^game/src/fleet[.]rs$",
+      "allow": ["world", "sortie", "coordinates", "movement"],
+      "pure": true
+    },
+    {
+      "name": "game",
+      "match": "^game/src/lib[.]rs$",
+      "allow": ["crew", "flight"],
+      "pure": true
+    },
+    {
+      "name": "view",
+      "match": "^presentation/src/lib[.]rs$",
+      "allow": ["graphics"],
       "pure": false
     }
   ]

@@ -2,7 +2,7 @@ use crate::{
     flight::{Contact, Flight},
     simulation::World,
 };
-pub(crate) enum Scene {
+pub enum Scene {
     Movement(World),
     Manual(Flight),
 }
@@ -36,8 +36,8 @@ mod tests {
     use crate::{
         crew::Authority,
         flight::{Command, Controls, Snapshot},
-        timing::Clock,
     };
+    use space_core::timing::Clock;
     use std::time::Duration;
 
     #[test]

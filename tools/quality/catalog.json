@@ -1,5 +1,5 @@
 [
-  {"id":"ARC-01","area":"architecture","title":"Границы модулей Rust и JS соблюдены, локальные зависимости ацикличны","suite":"architecture","weight":9,"priority":9,"level":2,"target":4,"action":"Выделить симуляцию в пакет без зависимостей от графики, когда появится второй потребитель."},
+  {"id":"ARC-01","area":"architecture","title":"Границы модулей Rust и JS соблюдены, локальные зависимости ацикличны","suite":"architecture","weight":9,"priority":9,"level":2,"target":4,"action":"Проверять границы новых систем при добавлении модулей и пакетов."},
   {"id":"ARC-02","area":"architecture","title":"Модули симуляции не обращаются к графике и системным часам через проверяемые пути","suite":"isolation","weight":8,"priority":9,"level":2},
   {"id":"ARC-03","area":"architecture","title":"Защита от ошибочных импортов и открытого состояния проверена на примерах Rust","suite":"dashboard","test":"Rust boundaries, host clock and World fields","weight":4,"priority":8,"level":2},
   {"id":"ARC-04","area":"architecture","title":"Размер файлов в пределах порога","suite":"report","metric":"fileLines","weight":2,"priority":4,"level":2},
@@ -38,7 +38,7 @@
   {"id":"TST-09","area":"testing","title":"Окно телеметрии сбрасывается при паузе и учитывает успешные кадры","suite":"rust","test":"telemetry::pause_discards_samples_and_missed_frames_do_not_count","weight":4,"priority":6,"level":2},
   {"id":"TST-10","area":"testing","title":"Сброс часов ПК только при выходе из паузы","suite":"rust","test":"desktop::reset_clock_only_when_leaving_pause","weight":3,"priority":5,"level":2},
   {"id":"TST-11","area":"testing","title":"Замер с таймером продолжается при перекрытии окна","suite":"rust","test":"desktop::timed_measurement_ignores_occlusion","weight":3,"priority":5,"level":2},
-  {"id":"STA-06","area":"state","title":"Поля Sortie и Inertia закрыты. Запись скорости проходит через Inertia.apply","suite":"ownership","weight":6,"priority":9,"level":4},
+  {"id":"STA-06","area":"state","title":"Поля Sortie, Body и Inertia закрыты. Запись скорости проходит через Inertia.apply","suite":"ownership","weight":6,"priority":9,"level":4},
   {"id":"CFG-05","area":"contracts","title":"Свободный ход без тяги сохраняет мировой вектор при рыскании, тангаже и крене","suite":"rust","test":"sortie::tests::turning_preserves_world_motion_without_thrust","weight":8,"priority":10,"level":2},
   {"id":"CFG-06","area":"contracts","title":"Задано вычисляется из вектора движения. Встречная тяга сначала гасит скорость","suite":"rust","test":"sortie::tests::opposite_thrust_crosses_zero_before_reversing","weight":8,"priority":10,"level":2},
   {"id":"CFG-07","area":"contracts","title":"Поперечная тяга складывается векторно, тормоз действует против движения независимо от носа","suite":"rust","test":"sortie::tests::perpendicular_burn_adds_vectors_and_brake_ignores_heading","weight":6,"priority":9,"level":2},
@@ -46,5 +46,9 @@
   {"id":"DET-08","area":"determinism","title":"Тяга под углом 120° даёт расчётную траекторию при 15, 30, 60 и 144 FPS","suite":"rust","test":"sortie::tests::oblique_burn_matches_vector_sum_at_all_frame_rates","weight":5,"priority":8,"level":2},
   {"id":"CFG-09","area":"contracts","title":"У всех восьми корпусов ось крена проходит через центр масс","suite":"hangar","test":"all eight hulls roll around their mass centre","weight":5,"priority":8,"level":2},
   {"id":"CFG-10","area":"contracts","title":"Крен Q/E сохраняет траекторию центра масс и направление носа","suite":"rust","test":"sortie::tests::rolling_keeps_mass_centre_on_its_inertial_path","weight":5,"priority":8,"level":2},
+  {"id":"ARC-06","area":"architecture","title":"Ядро и игра собираются без рендерера и оконных библиотек на Native и Wasm","suite":"workspace","weight":8,"priority":10,"level":4},
+  {"id":"CFG-11","area":"contracts","title":"Локальное смещение и мировая позиция различаются типами при расчёте положения кресла","suite":"rust","test":"movement::attachment_rotates_around_translated_centre","weight":5,"priority":8,"level":4},
+  {"id":"CFG-12","area":"contracts","title":"Неполный ввод флота отклоняется до изменения первого корабля","suite":"rust","test":"fleet::incomplete_tick_leaves_every_body_untouched","weight":4,"priority":8,"level":3},
+  {"id":"DET-09","area":"determinism","title":"4 096 независимых 3D-тел дают одинаковые состояния после 60 шагов на одном и четырёх потоках","suite":"rust","test":"fleet::independent_bodies_match_parallel_ticks","weight":7,"priority":9,"level":2},
   {"id":"REV-01","area":"manual","title":"Независимое ревью текущей версии","manual":"Сверить влияние изменений с результатами тестов и сохранить решение в feedback.json.","weight":6,"priority":8,"level":1}
 ]

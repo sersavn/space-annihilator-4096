@@ -20,9 +20,9 @@ function confirms(entry, stage, status) {
 
 export function testHash(map,file,name){
   if(!file.endsWith(".rs"))return map.hashes[file];
-  const module=file.replace(/^src\//,"").replace(/\.rs$/,"").replaceAll("/","::");
+  const module=file.replace(/^(?:(?:engine|game|presentation)\/)?src\//,"").replace(/\.rs$/,"").replaceAll("/","::");
   if(!name.startsWith(module+"::"))return undefined;
-  return map.testHashes["src/"+module+"/"+name.split("::").at(-1)];
+  return map.testHashes[file.slice(0,-3)+"/"+name.split("::").at(-1)];
 }
 
 export function regressionCases(map,runs,stale) {
