@@ -1,0 +1,14 @@
+#roborev{border:1px solid var(--edge);background:var(--panel);border-radius:8px;padding:10px 14px;margin-top:14px;overflow-wrap:anywhere}
+#roborev .row{justify-content:flex-start;gap:10px}
+#roborev strong{color:var(--mint)}
+#roborev #roborev-state{color:var(--dim);margin-right:auto}
+#roborev button,#roborev select{font:inherit;padding:6px 10px;border:1px solid var(--edge);border-radius:5px;background:var(--bg);color:var(--text);cursor:pointer;max-width:100%}
+#roborev button:hover:enabled,#roborev select:hover:enabled{border-color:var(--mint)}
+#roborev :disabled{opacity:.55;cursor:default}
+#roborev #roborev-switch[aria-pressed=false],#roborev #roborev-run:enabled{color:var(--mint);border-color:var(--mint)}
+#roborev details{margin-top:8px}
+#roborev summary{cursor:pointer;color:var(--blue)}
+#roborev-history details{border-top:1px solid var(--edge);padding:8px 0}
+#roborev-history p{white-space:pre-wrap}
+#roborev-settings pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);border-left:2px solid var(--edge);padding-left:1em}
+#roborev-settings small{color:var(--dim)}

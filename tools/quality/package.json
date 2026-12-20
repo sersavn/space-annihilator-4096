@@ -1,0 +1,14 @@
+{
+  "name": "quality-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local multi-language code quality reports",
+  "engines": {"node": ">=18"},
+  "bin": {"quality-dashboard":"portable/cli.mjs"},
+  "files": [
+    "portable/*.mjs","portable/view.js","*.css","template.html",
+    "render.mjs","navigation.mjs","navigation.js","dashboard.js","graph.js",
+    "aspirations.js","aspirations.mjs","model.mjs","scoring","comparison",
+    "change/evaluate.mjs","change/impact.mjs","change/view.js","change/style.css"
+  ]
+}

@@ -1,0 +1,22 @@
+<aside id="roborev" aria-label="Ревью RoboRev">
+  <div class="row">
+    <strong>RoboRev</strong><span id="roborev-state" role="status">Доступен в локальном режиме</span>
+    <button id="roborev-switch" aria-pressed="false" disabled>Включить</button>
+    <select id="roborev-mode" disabled aria-label="Режим ревью"><option value="manual">Вручную</option><option value="auto">После коммита</option></select>
+    <select id="roborev-scope" aria-label="Область ревью"><option value="commit">Последний коммит</option><option value="recent">Последние 5 коммитов</option><option value="codebase">Вся кодовая база · HEAD</option></select>
+    <button id="roborev-run" disabled>Проверить</button>
+  </div>
+  <details id="roborev-settings">
+    <summary>Настройки · <span id="roborev-current">локальный сервер</span></summary>
+    <p><a id="roborev-file">Открыть settings.json в VS Code</a> · Изменения применяются со следующего запуска.</p>
+    <p id="roborev-options"></p>
+    <small>Модель из вашей учётной записи Codex · reasoning — low, medium, high, xhigh, max · parallelAgents — 1–4 · timeoutSeconds — 30–3600 на часть.</small>
+    <details><summary>Параметры запуска и конфигурация RoboRev</summary><pre id="roborev-config"></pre></details>
+    <p>После коммита проверяется только его diff. Область выше относится к ручному запуску. Проверяются исходники и основные документы из Git без локальных правок, ресурсов и секретных файлов настроек.</p>
+  </details>
+  <details><summary>История ревью RoboRev · <span id="roborev-count">0</span></summary>
+    <p>Только чтение · Использует лимит Codex. Проверяются выбранные файлы из Git. Замечания не влияют на оценку.</p>
+    <div id="roborev-history"></div>
+  </details>
+  <small id="roborev-local"><a href="http://127.0.0.1:4186/reports/quality/index.html">Открыть локальный дашборд</a> · npm run quality:watch</small>
+</aside>

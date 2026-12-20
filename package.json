@@ -3,13 +3,25 @@
   "private": true,
   "scripts": {
     "release": "node quality-kit/release/index.mjs",
+    "quality:pack": "node -e \"require('node:fs').mkdirSync('target/quality-package',{recursive:true})\" && npm pack ./tools/quality --pack-destination target/quality-package",
     "quality:open": "node quality-kit/release/dashboard.mjs",
     "quality": "node quality-kit/run.mjs",
     "check:architecture": "node quality-kit/run.mjs --architecture",
     "typecheck": "node node_modules/typescript/bin/tsc -p tsconfig.json",
     "lint": "npm run check:architecture && npm run typecheck",
     "check:ships": "node ship-design/compare.mjs && node ship-design/probe.mjs",
-    "test": "node --test reference/*.test.mjs quality-kit/*.test.mjs"
+    "test": "node --test reference/*.test.mjs quality-kit/*.test.mjs",
+    "quality:full": "node tools/quality/index.mjs full",
+    "quality:fast": "node tools/quality/index.mjs fast",
+    "quality:report": "node tools/quality/index.mjs report",
+    "quality:compare": "node tools/quality/index.mjs compare",
+    "quality:blind-spots": "node tools/quality/index.mjs gaps",
+    "quality:impact": "node tools/quality/index.mjs impact",
+    "quality:watch": "node tools/quality/watch/start.mjs",
+    "quality:hooks": "node tools/quality/watch/hooks.mjs",
+    "quality:regression": "node tools/quality/change/regression.mjs"
   },
-  "devDependencies": { "typescript": "5.9.3" }
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
 }

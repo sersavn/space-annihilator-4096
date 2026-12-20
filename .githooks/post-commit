@@ -1,0 +1,8 @@
+#!/bin/sh
+# Queue locally. Only the dashboard server runs the reviewer.
+dir=reports/quality/roborev
+# Before the first dashboard launch, the queue may still use its old name.
+[ -d "$dir" ] || dir=reports/quality/auditor
+[ -f "$dir/auto" ] || exit 0
+sha=$(git rev-parse --verify HEAD) || exit 0
+mkdir "$dir/$sha" 2>/dev/null || :

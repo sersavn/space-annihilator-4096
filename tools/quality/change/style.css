@@ -1,0 +1,3 @@
+.impact summary{cursor:pointer;color:var(--mint)}
+.impact details[open] code{white-space:normal;overflow-wrap:anywhere}
+#content .review-error{color:var(--red)}

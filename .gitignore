@@ -17,3 +17,4 @@ node_modules/
 *.heapprofile
 *.heapsnapshot
 /reports/quality/
+/tools/rust-scan/target/

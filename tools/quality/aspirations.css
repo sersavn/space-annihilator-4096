@@ -1,0 +1,41 @@
+.asp{--gap:18px}
+.north,.aspGrid,.journey>div{display:grid;gap:var(--gap);margin-bottom:var(--gap)}
+.north{grid-template-columns:auto 1fr auto;align-items:center;background:radial-gradient(ellipse at top left,#183e48,transparent 70%),var(--panel)}
+.north h2{font-size:23px;letter-spacing:-.03em}
+.north p{margin:5px 0 0;max-width:730px}
+.northCount{border-left:1px solid #325163;padding:0 26px;display:grid;min-width:208px}
+.northCount b{font-size:28px;line-height:1.2;color:var(--mint)}
+.northCount b small{font-size:19px}
+.aspGrid{grid-template-columns:1.15fr 1fr}
+.asp button{background:transparent;color:inherit;border:1px solid transparent;border-radius:7px;cursor:pointer;font:inherit}
+.asp button:focus-visible{outline:2px solid var(--mint)}
+.scale{margin:20px 0 16px}
+.scale button{width:100%;display:grid;grid-template-columns:40% 1fr auto;align-items:center;gap:14px;padding:1px 11px;text-align:left;font-weight:600}
+.scale button:hover,.scale [aria-pressed=true]{background:color-mix(in srgb,var(--tone) 8%,transparent);border-color:color-mix(in srgb,var(--tone) 50%,transparent)}
+.scale .numbers{font:14px ui-monospace,monospace;color:var(--tone);white-space:nowrap}
+.tier{display:grid;place-items:center;height:56px;position:relative}
+.tier i{position:absolute;inset:0;background:var(--tone);clip-path:polygon(var(--inset) 100%,calc(var(--inset) + 8%) 0,calc(100% - var(--inset) - 8%) 0,calc(100% - var(--inset)) 100%)}
+.tier b{position:relative;color:#0a192b;font:700 16px ui-monospace,monospace}
+.scale button:first-child b{margin-top:22px}
+.asp p{font-size:13px}
+.aspDetail{display:flex;flex-direction:column}
+#focus h2{margin-top:5px}
+#options{gap:4px;justify-content:start}
+#options button{padding:5px 15px;color:var(--dim);background:#0c1521}
+#options [aria-pressed=true]{color:var(--mint);border-color:#397469}
+#goals{margin-top:14px;overflow:auto;height:330px;padding-right:10px}
+#goals article{border-top:1px solid var(--edge);padding:13px 0}
+#goals strong{display:block;margin-top:6px}
+#goals p{margin:4px 0}
+.journey>div{grid-template-columns:repeat(5,1fr);margin-top:15px}
+.journey strong{display:block;padding:6px 0;border-top:2px solid currentColor;font:600 14px monospace}
+.journey p{margin-bottom:0}
+@media(max-width:1080px){.aspGrid{grid-template-columns:1fr}.tier{height:58px}.scale button{grid-template-columns:min(38%,320px) 1fr auto}}
+@media(max-width:720px){
+.north{grid-template-columns:1fr}.north svg{display:none}.northCount{border:none;padding:0}
+.north h2{font-size:19px}.journey>div{grid-template-columns:1fr}
+.scale button{gap:7px;padding-inline:4px;font-size:12px;grid-template-columns:32% 1fr auto}
+.scale .numbers{font-size:12px}.tier b{font-size:12px}.scale button:first-child b{margin-top:33px}
+}
+@media(min-width:1281px) and (max-width:1500px){nav{gap:3px}nav a{padding-inline:7px}}
+@media(max-width:720px){.scale button:first-child b{font-size:10px;margin-top:35px}}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Качество кода · @@project@@</title>
+<style>@@css@@</style>
+<header><div class="wrap bar">
+<svg width="32" height="34" viewBox="0 0 32 34" aria-hidden="true"><path fill="#64e1c2" d="M16 1 32 30 20 23 16 13 12 23 0 30ZM16 26l5 7H11Z"/></svg>
+<b>@@project@@</b><span class="divider">/</span> Качество кода
+@@links@@</div></header>
+<main class="wrap">
+<div class="title"><h1 id="title">Обзор проекта</h1><span id="run"></span></div>
+<nav id="nav" aria-label="Отчёты"></nav>
+<nav id="mechanisms" aria-label="Механизмы обеспечения качества"></nav>
+<div class="direction">Переносите защиту от ручных проверок к предотвращению ошибок</div>
+@@review@@
+<div id="comparison">
+  <div class="controls">
+    <label>База сравнения<select id="compare-base"></select></label>
+    <label>Сравнить с<select id="compare-end"></select></label>
+    <span id="compare-note" role="status"></span>
+  </div>
+  <details id="comparison-details"><summary id="compare-label">Изменения</summary><div id="compare-rows"></div></details>
+</div>
+<div id="notice"></div>
+<div id="content"></div>
+<footer>Локальный отчёт · <code>@@command@@</code> · <a href="summary.json">Данные JSON ↗</a></footer>
+</main>
+<script type="application/json" id="data">@@data@@</script>
+<script>@@js@@</script>
+</html>

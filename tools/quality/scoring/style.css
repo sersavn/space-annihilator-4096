@@ -1,0 +1,26 @@
+.scorecards .card{--c:var(--mint);border-top:2px solid var(--c)}
+.scorecards .card:nth-child(2){--c:var(--blue)}
+.scorecards .card:nth-child(3){--c:#c5a5ff}
+.scorecards .card:nth-child(4){--c:#f6ca87}
+.scorecards .row{font-weight:600;gap:3px}
+.scorecards b{font-size:clamp(23px,2.3vw,34px)}
+.up{color:var(--mint)}.down{color:var(--red)}
+.evidence .auto{--c:var(--mint)}.evidence .llm{--c:#bf96ff}
+.evidence .expert{--c:var(--amber)}.evidence .unknown{--c:#52677d}
+.mix{display:flex;height:10px;border-radius:3px;overflow:hidden;margin-top:15px}
+.mix i{background:var(--c)}
+.evidence details{padding-bottom:0}
+.evidence,.matrix,.opportunities,.breakdown{margin-bottom:16px}
+.matrix td,.matrix th{padding:7px 12px;text-align:right;white-space:nowrap}
+.matrix :is(td,th):first-child{text-align:left}
+.matrix td:first-child{padding-left:30px}
+.matrix td a{color:var(--dim)}
+.matrix .group{background:#192c3d;font-weight:650}
+.matrix .group td:first-child{padding-left:12px;border-left:3px solid var(--mint)}
+.matrix .group:nth-of-type(5) td:first-child{border-color:var(--blue)}
+.matrix .group:nth-of-type(8) td:first-child{border-color:#ebd483}
+.matrix .group:nth-of-type(12) td:first-child{border-color:#f4a483}
+.matrix .group a{color:var(--text)}
+.breakdown td.desc{min-width:260px}
+.breakdown td:not(.desc){white-space:nowrap}
+#mechanisms strong a{color:inherit;padding:0;font-weight:inherit}

@@ -1,0 +1,6 @@
+{
+  "model": "gpt-6.2-sol",
+  "reasoning": "medium",
+  "parallelAgents": 1,
+  "timeoutSeconds": 600
+}

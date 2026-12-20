@@ -34,7 +34,9 @@ node reference/benchmark.mjs 4096
 
 ## С чего начинать
 
-[Качество кода](quality-kit/README.md) — после `npm run quality` открыть локальный файл `reports/quality/index.html`.
+[Универсальная версия Quality Dashboard](tools/quality/README.md) подключается к другим проектам через локальный пакет. Команда `npm run quality:pack` собирает архив в `target/quality-package/`.
+
+**[Quality Dashboard](QUALITY.md)** — `npm run quality:open` собирает и открывает отчёт. Для обновления при сохранении файлов запустите `npm run quality:watch` и откройте [локальную панель](http://127.0.0.1:4186/). После `npm run quality` доступен автономный файл `reports/quality/index.html`.
 
 [Первый исполняемый пример](reference/README.md) — выбор ближайшей цели, вызов экипажа, запись решений на пять секунд и микробенчмарк поиска противника.
 
