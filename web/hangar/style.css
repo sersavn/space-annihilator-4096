@@ -130,3 +130,5 @@ body.hide-ui {height:100dvh;overflow:hidden}
   header {flex-wrap:wrap}
   #lod {font-size:12px}
 }
+
+#formation #rapier {justify-content:center;color:var(--aqua);padding:8px;border-color:var(--aqua)}

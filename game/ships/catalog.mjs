@@ -6,6 +6,11 @@ export const fleetWeights = {XS:2,S:1,M:1}
 // Blueprint coordinates identify the lower corner of a half-metre cell.
 const cellCenter = coordinate => (coordinate + .5) / 2
 
+export function cellMass(module,spec) {
+  const density = module?.massPerVolume ?? spec.moduleKgPerM3[module?.name]
+  return (Number.isFinite(density) && density > 0 ? density : spec.hullKgPerM3) / 8
+}
+
 // Intact ships only. Each module cell replaces one 0.5 m hull cube.
 export function profile(data, spec) {
   const { parts, bounds, modules } = data
@@ -15,8 +20,7 @@ export function profile(data, spec) {
   let mass = 0, thrust = 0
   for (let i = 4; i < parts.length; i += 5) {
     const module = modules[parts[i]]
-    const density = module?.massPerVolume ?? spec.moduleKgPerM3[module?.name]
-    const kg = (Number.isFinite(density) && density > 0 ? density : spec.hullKgPerM3) / 8
+    const kg = cellMass(module,spec)
     mass += kg
     for (let axis = 0; axis < 3; axis++) {
       moment[axis] += kg * cellCenter(parts[i-4+axis])

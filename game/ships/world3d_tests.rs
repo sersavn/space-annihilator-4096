@@ -203,3 +203,80 @@ fn shared_ship_has_independent_crew_and_exclusive_helm() {
     assert!(w.steer(old, 1., 0.).is_err());
     assert_eq!(w.ship(a).unwrap().controller, Player(one));
 }
+
+#[test]
+fn intact_hulls_are_shared_and_bound_only_before_flight() {
+    let mut world = World3d::default();
+    let design = world.register(design());
+    let a = world.spawn(design, Default::default()).unwrap();
+    let b = world
+        .spawn(design, WorldPosition([12., 0., 0.].into()))
+        .unwrap();
+    let pivot = [0.25; 3];
+    let parts = [0., 0., 0., 3., -1., 2., 0., 0., 4., 0.];
+    let bytes = world.storage_bytes();
+    assert!(world.load_hull(design, &parts[..9], &pivot).is_err());
+    assert!(world.load_hull(design, &[0.5; 5], &pivot).is_err());
+    assert!(world.load_hull(design, &parts, &[0.; 2]).is_err());
+    assert_eq!(world.storage_bytes(), bytes);
+    assert_eq!(world.load_hull(design, &parts, &pivot).unwrap(), 2);
+    assert!(world.load_hull(design, &parts, &pivot).is_err());
+    let lookup = |id| {
+        world
+            .blueprint(world.ship(id).unwrap().blueprint)
+            .unwrap()
+            .hull()
+            .unwrap()
+    };
+    assert!(std::ptr::eq(lookup(a), lookup(b)));
+    assert!(lookup(a).occupied([0; 3]));
+    assert!(lookup(a).occupied([2, 0, 0]));
+    assert!(!lookup(a).occupied([1, 0, 0]));
+    let bounds = |id| {
+        let pose = world.ship(id).unwrap().pose;
+        lookup(id).world_bounds(pose.centre, pose.attitude)
+    };
+    assert!(!bounds(a).overlaps(bounds(b)));
+    assert!(world.storage_bytes() > bytes);
+    let orders = world
+        .snapshot()
+        .iter()
+        .map(|s| s.order(Ai, Default::default()))
+        .collect::<Vec<_>>();
+    world.step(&orders).unwrap();
+    let fresh = world.register(Blueprint::new(2., 6., &[[0.; 3]], 0).unwrap());
+    assert!(world.load_hull(fresh, &parts, &pivot).is_err());
+}
+
+#[test]
+fn rotated_hull_across_world_seam_uses_the_nearest_image() {
+    let mut w = World3d::periodic(Default::default(), 100.);
+    let kind = w.register(design());
+    let centre = WorldPosition([0., 0., 49.75].into());
+    let id = w
+        .spawn_moving(
+            kind,
+            centre,
+            Default::default(),
+            std::f64::consts::FRAC_PI_2,
+        )
+        .unwrap();
+    assert_eq!(w.hull_at(id, centre), None);
+    w.load_hull(
+        kind,
+        &[-2., 0., 0., 0., -1., 2., 0., 0., 0., -1.],
+        &[0.25; 3],
+    )
+    .unwrap();
+    assert_eq!(w.hull_at(id, centre), Some(false));
+    assert_eq!(
+        w.hull_at(id, WorldPosition([0., 0., -49.25].into())),
+        Some(true)
+    );
+    assert_eq!(
+        w.hull_at(id, WorldPosition([1., 0., 49.75].into())),
+        Some(false)
+    );
+    w.despawn(id);
+    assert_eq!(w.hull_at(id, centre), None);
+}

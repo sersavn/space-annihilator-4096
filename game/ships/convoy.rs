@@ -140,6 +140,16 @@ impl Sortie {
         self.world.period()
     }
 
+    pub fn install_hull(
+        &mut self,
+        design: usize,
+        parts: &[f64],
+        pivot: &[f64],
+    ) -> Result<usize, String> {
+        self.world
+            .load_hull(crate::world3d::BlueprintId::new(design), parts, pivot)
+    }
+
     pub fn fleet_types(&self) -> Vec<u8> {
         self.world.snapshot()[1..]
             .iter()

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>За штурвалом · Rapier 3D</title>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.js"}}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#060c16;color:#eef6ff;font:14px system-ui;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh;touch-action:none;cursor:crosshair}
+header,footer{position:fixed;left:0;right:0;display:flex;align-items:center;gap:12px;padding:16px 3vw;flex-wrap:wrap;background:#081221de}
+header{top:0;border-bottom:1px solid #294055}footer{bottom:0;color:#b8cbe0;justify-content:center;border-top:1px solid #294055}
+b,a{color:#7cede0}a{text-decoration:none}b{margin-right:auto;letter-spacing:1px}
+button{background:#183048;color:inherit;border:1px solid #40617e;border-radius:6px;font:inherit;padding:8px 12px;cursor:pointer}
+#play{background:#7cede0;color:#061722;font-weight:600}button:disabled{opacity:.55}
+#flight{position:fixed;top:19%;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;text-shadow:0 1px 4px black;width:94%}
+#event{font-size:22px;color:#ffbc80}output{display:block;font:15px monospace;margin-top:10px}
+#target{position:fixed;color:#ffc082;transform:translate(-50%,-50%);pointer-events:none;text-align:center;text-shadow:0 1px 3px #000}
+#target:after{content:"";display:block;width:18px;height:18px;border:2px solid currentColor;transform:rotate(45deg);margin:7px auto 0}
+#aim{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font:20px monospace;pointer-events:none}
+.hide-ui header,.hide-ui footer,.hide-ui #flight,.hide-ui #aim,.hide-ui #target{display:none}
+</style>
+<canvas></canvas>
+<header><a href="../hangar/">← Ангар</a><b id="ship">RAPIER 3D</b><button id="play" disabled>Начать полёт</button><button id="camera">Камера · V</button><button id="reset">Заново · R</button></header>
+<div id="aim">+</div><div id="target" hidden></div>
+<div id="flight"><div id="event">Загрузка физики…</div><output id="stats"></output></div>
+<footer><span>W / S · тяга и тормоз</span><span>A / D · сдвиг</span><span>Q / E · крен</span><span>Стрелки · поворот</span><span>Пробел · пауза</span><span id="hint"></span></footer>
+<script type="module" src="pilot.js"></script>
+</html>

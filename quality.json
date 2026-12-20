@@ -315,9 +315,15 @@
       "pure": true
     },
     {
+      "name": "hull",
+      "match": "^engine/simulation/physics/hull[.]rs$",
+      "allow": ["coordinates"],
+      "pure": true
+    },
+    {
       "name": "blueprint",
       "match": "^game/ships/blueprint[.]rs$",
-      "allow": ["coordinates", "entity", "movement", "interior", "deck"],
+      "allow": ["coordinates", "entity", "movement", "interior", "deck", "hull"],
       "pure": true
     },
     {
@@ -437,7 +443,7 @@
     {
       "name": "core",
       "match": "^engine/lib[.]rs$",
-      "allow": ["movement", "clock", "coordinates", "entity"],
+      "allow": ["movement", "clock", "coordinates", "entity", "hull"],
       "pure": true
     },
     {

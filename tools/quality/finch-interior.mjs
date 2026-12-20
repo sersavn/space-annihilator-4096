@@ -36,15 +36,23 @@ function worlds(WorldProbe){
 
 function checkMixed(FleetPlan) {
   const plan=new FleetPlan()
-  const weights={XS:0,S:0,M:0}
+  const weights={XS:0,S:0,M:0}, models=[]
   for(const file of files){
     const model=profile(json('assets/ships/'+file+'.json'),json('game/ships/properties.json'))
     const {seats,helm}=cabin(model)
+    models.push(model)
     weights[model.size]+=fleetWeights[model.size]
     plan.add(model.mass,model.thrust,seats,helm,fleetWeights[model.size])
   }
   assert.deepEqual(weights,{XS:4,S:4,M:2})
   const s=plan.launch(1,4096,60,4096,'drift',3)
+  const before=s.world_bytes()
+  for(const [id,{data,centerOfMass}] of models.entries()){
+    assert.equal(s.install_hull(id,data.parts,centerOfMass),data.parts.length/5)
+  }
+  const bytes=s.world_bytes()-before
+  assert.ok(bytes>0 && bytes<1024*1024)
+  console.log("Shared intact hull bytes",bytes)
   s.install_deck(cells)
   const types=s.fleet_types()
   assert.equal(types.length,4095)

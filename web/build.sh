@@ -1,7 +1,8 @@
 #!/bin/sh
 set -eu
 cargo build --locked --release --target wasm32-unknown-unknown --lib
-bindgen=${WASM_BINDGEN:-wasm-bindgen}
+bindgen=${WASM_BINDGEN:-target/setup/wasm-bindgen}
+if [ ! -x "$bindgen" ]; then bindgen=${WASM_BINDGEN:-wasm-bindgen}; fi
 out=${WEB_DIST:-dist}
 "$bindgen" --target web --out-dir "$out" --out-name engine \
     target/wasm32-unknown-unknown/release/annihilator_engine.wasm
@@ -21,3 +22,5 @@ for folder in engine/platform/browser engine/platform/input engine/presentation/
 done
 cp node_modules/three/build/three.core.js node_modules/three/build/three.module.js "$out/vendor/"
 cp node_modules/three/examples/jsm/controls/OrbitControls.js node_modules/three/LICENSE "$out/vendor/"
+
+WASM_BINDGEN="$bindgen" sh benchmarks/rapier/assets.sh "$out"

@@ -4,6 +4,8 @@
 pub mod coordinates;
 #[path = "core/entity/entity.rs"]
 pub mod entity;
+#[path = "simulation/physics/hull.rs"]
+pub mod hull;
 #[path = "simulation/physics/inertia.rs"]
 mod inertia;
 #[path = "simulation/movement/movement.rs"]

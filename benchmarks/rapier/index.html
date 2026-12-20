@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Rapier · 4096</title>
+<script type="importmap">{"imports":{"three":"../vendor/three.module.js","orbit":"../vendor/OrbitControls.js"}}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#060c16;color:#e7f0fc;font:14px system-ui}canvas{display:block;width:100vw;height:100vh}
+header,footer{position:fixed;left:16px;right:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#0d1826ee;border:1px solid #2b4153;padding:12px;border-radius:8px}header{top:14px}footer{bottom:14px}b{letter-spacing:1px;color:#78e6d5;margin-right:auto}button,select{background:#20344a;color:inherit;border:1px solid #385674;border-radius:5px;padding:7px;cursor:pointer}#run{background:#78e6d5;color:#06141f}input{accent-color:#78e6d5}#time{flex:1;min-width:110px}output{width:100%;font:13px monospace;line-height:1.5}label{white-space:nowrap}
+</style>
+<canvas></canvas>
+<header><b>RAPIER / 4096</b><a style="color:#78e6d5" href="pilot.html">За штурвал →</a>
+<select id="batch" aria-label="Сценарий"><option value="32">32 пары за тик</option><option value="2048">2048 пар одновременно</option><option value="0">Свободный полёт</option></select>
+<select id="shape" aria-label="Форма"><option value="convex">Выпуклая оболочка</option><option value="voxel">Воксели 0,5 м</option><option value="box">Габаритные коробки</option></select>
+<label><input type="checkbox" id="ccd" checked> CCD</label>
+<button id="run">Рассчитать</button></header>
+<footer><output id="result">Загрузка флота…</output>
+<button id="play">Пауза</button>
+<select id="speed" aria-label="Скорость повтора"><option value=".125">⅛×</option><option value=".25" selected>¼×</option><option value="1">1×</option></select>
+<input id="time" type="range" min="0" max="0" value="0" aria-label="Тик">
+<span id="tick"></span>
+<button id="pair">Следующая пара</button><button id="wide">Общий вид</button></footer>
+<script type="module" src="./app.js"></script>
+</html>

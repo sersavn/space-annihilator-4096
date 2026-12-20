@@ -231,6 +231,31 @@ impl World3d {
         self.interiors.get_mut(i)
     }
 
+    /// Intact geometry at the current tick. Missing geometry is distinct from air.
+    pub fn hull_at(&self, id: ShipId, point: WorldPosition) -> Option<bool> {
+        let ship = self.ship(id)?;
+        let hull = self.blueprint(ship.blueprint)?.hull()?;
+        let delta = WorldPosition(point.0 - ship.pose.centre.0);
+        let offset = self.periodic.map_or(delta, |side| delta.periodic(side));
+        let local = ship.pose.attitude.quaternion().conjugate() * offset.0;
+        Some(hull.contains(space_core::coordinates::LocalOffset(local)))
+    }
+
+    pub fn load_hull(
+        &mut self,
+        id: BlueprintId,
+        parts: &[f64],
+        pivot: &[f64],
+    ) -> Result<usize, String> {
+        if self.tick != 0 {
+            return Err("Bind hulls before the first tick".into());
+        }
+        self.designs
+            .get_mut(id.index())
+            .ok_or("Unknown blueprint")?
+            .load_hull(parts, pivot)
+    }
+
     pub fn load_deck(&mut self, id: BlueprintId, cells: &[f64]) -> Result<(), String> {
         let design = self
             .designs

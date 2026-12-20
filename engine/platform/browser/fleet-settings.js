@@ -3,6 +3,17 @@ import { FleetPlan, Sortie } from 'engine'
 import { cabin, fleetWeights } from '../../../game/ships/catalog.mjs'
 
 const el=id=>document.getElementById(id)
+// Catalog order matches World3d registration even when the pilot chooses a later design.
+function bindHulls(flight,models) {
+  try {
+    models.forEach(({data,centerOfMass},index)=>flight.install_hull(index,data.parts,centerOfMass))
+    return flight
+  } catch(error) {
+    flight.free()
+    throw error
+  }
+}
+
 export function fleetSettings(ships,onChange){
   const lod=detailSettings(onChange)
   const mode=el('pattern'), seed=el('seed')
@@ -26,7 +37,7 @@ export function fleetSettings(ships,onChange){
     const rate=hz===null?undefined:Number(hz)
     if(count===1){
       const {seats,helm}=cabin(ship)
-      return {flight:Sortie.with_seats(ship.mass,ship.thrust,seats,helm,rate)}
+      return {flight:bindHulls(Sortie.with_seats(ship.mass,ship.thrust,seats,helm,rate),[ship])}
     }
     if(!seed.checkValidity())throw Error('Введите целое число от 0 до 4294967295')
     const mixed=el('mixed').checked
@@ -43,10 +54,22 @@ export function fleetSettings(ships,onChange){
     if(grouped)plan.battle_groups(repeat.checked)
     else if(opposing.checked)plan.opposing(repeat.checked)
     const flight=plan.launch(models.indexOf(ship),count,rate,seed.valueAsNumber,mode.value,axes)
+    bindHulls(flight,models)
     const types=flight.fleet_types()
     const routeLabel=opposing.checked?(repeat.checked?'Встречные ↻':'Встречные ×1'):''
     const label=[routeLabel,grouped?'Группы':'',mixed?'Микс':'Один тип',mode.selectedOptions[0].text,
       axes&1?'AD':'',axes&2?'QE':'','#'+seed.valueAsNumber].filter(Boolean).join(' ')
     return {flight,fleet:{models,types,label,lod,frames:new Float32Array(types.length*7)}}
+  }
+}
+
+export function pilotLink(selected){
+  const button=el('rapier')
+  button.disabled=false
+  button.onclick=()=>{
+    if(!el('seed').reportValidity())return
+    const params=new URLSearchParams({ship:selected(),count:el('count').value,
+      mixed:Number(el('mixed').checked),seed:el('seed').value})
+    location.assign('../rapier/pilot.html?'+params)
   }
 }

@@ -152,6 +152,15 @@ impl Sortie {
         )
         .map(Self)
     }
+    pub fn install_hull(
+        &mut self,
+        design: usize,
+        parts: &[f64],
+        pivot: &[f64],
+    ) -> Result<usize, String> {
+        self.0.install_hull(design, parts, pivot)
+    }
+
     pub fn world_bytes(&self) -> usize {
         self.0.storage_bytes()
     }

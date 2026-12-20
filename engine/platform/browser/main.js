@@ -1,4 +1,4 @@
-import { fleetSettings } from './fleet-settings.js'
+import { fleetSettings, pilotLink } from './fleet-settings.js'
 import { monitor } from './monitor.js'
 import { steering } from '../input/steering.js'
 import init, { interpolation_enabled } from 'engine'
@@ -281,6 +281,7 @@ async function start() {
     button.onclick = () => choose(item)
     el('dock').append(button)
   }
+  pilotLink(()=>ships.indexOf(ship))
   choose(ships[1])
   controls()
   el('fleet').disabled = el('launch').disabled = false
