@@ -2,6 +2,8 @@
   "name": "annihilator-engine",
   "private": true,
   "scripts": {
+    "release": "node quality-kit/release/index.mjs",
+    "quality:open": "node quality-kit/release/dashboard.mjs",
     "quality": "node quality-kit/run.mjs",
     "check:architecture": "node quality-kit/run.mjs --architecture",
     "typecheck": "node node_modules/typescript/bin/tsc -p tsconfig.json",
