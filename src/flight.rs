@@ -84,12 +84,31 @@ impl Flight {
 
     fn load(text: &str) -> Result<Self, String> {
         let p: Profile = toml::from_str(text).map_err(|e| e.to_string())?;
+        Self::from_profile(p)
+    }
+
+    pub fn catalog(
+        mass_kg: f64,
+        thrust_n: f64,
+        width_m: f64,
+        length_m: f64,
+    ) -> Result<Self, String> {
+        Self::from_profile(Profile {
+            mass_kg,
+            thrust_n,
+            width_m,
+            length_m,
+            pilot_ready: false,
+        })
+    }
+
+    fn from_profile(p: Profile) -> Result<Self, String> {
         let power = p.thrust_n / p.mass_kg / 6.;
         if ![p.mass_kg, p.thrust_n, p.width_m, p.length_m, power]
             .iter()
             .all(|x| x.is_finite() && *x > 0.)
         {
-            return Err("Invalid Finch drive or dimensions".into());
+            return Err("Invalid ship drive or dimensions".into());
         }
         let yaw_factor = (100. / (p.width_m.powi(2) + p.length_m.powi(2))).min(1.);
         Ok(Self {

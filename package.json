@@ -23,5 +23,8 @@
   },
   "devDependencies": {
     "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "three": "0.180.0"
   }
 }

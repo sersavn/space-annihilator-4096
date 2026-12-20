@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ангар · Space Annihilator 4096</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"engine":"../engine.js","orbit":"../vendor/OrbitControls.js","three":"../vendor/three.module.js"}}</script>
+<header>
+  <svg width="36" height="36" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true"><path d="M18 1 34 32 18 24 2 32zm0 10-7 12 7-4 7 4z" fill-rule="evenodd"/></svg>
+  <b>SPACE ANNIHILATOR <em>4096</em></b>
+  <a href="../">← К флоту</a>
+</header>
+<main>
+  <section id="stage" aria-label="Осмотр корабля">
+    <canvas id="scene" aria-label="3D-модель корабля"></canvas>
+    <div id="toolbar">
+      <button id="outer" aria-pressed="true">Корпус</button>
+      <button id="slice" aria-pressed="false">Разрез</button>
+      <button id="home" title="Сбросить камеру" aria-label="Сбросить камеру">↺</button>
+    </div>
+    <label hidden id="level">Слой <input type="range" id="top"><output id="layer"></output></label>
+    <div id="hint">Вращение мышью или пальцем · Масштаб колесом или щипком</div>
+    <output id="status" role="status">Загрузка ангара…</output>
+  </section>
+  <aside>
+    <small id="mode">Ангар</small>
+    <h1><span id="name"></span> <em id="size"></em></h1>
+    <dl id="stats"></dl>
+    <button id="launch" disabled>Начать полёт →</button>
+  </aside>
+</main>
+<nav aria-label="Выбор корабля" id="dock"></nav>
+<div id="keys" hidden>
+  <button data-key="KeyA">A ←</button><button data-key="KeyW">W Тяга</button>
+  <button data-key="KeyS">S Тормоз</button><button data-key="KeyD">D →</button>
+</div>
+<script type="module" src="main.js"></script>
+</html>

@@ -2,7 +2,8 @@
   "name": "Annihilator Engine",
   "roots": [
     "reference",
-    "ship-design"
+    "ship-design",
+    "web/hangar"
   ],
   "layers": [
     {
@@ -11,8 +12,20 @@
       "allow": [
         "simulation",
         "telemetry",
-        "bench"
+        "bench",
+        "catalog"
       ]
+    },
+    {
+      "name": "catalog",
+      "match": "^web/hangar/catalog[.]mjs$",
+      "allow": [],
+      "pure": true
+    },
+    {
+      "name": "hangar",
+      "match": "^web/hangar/",
+      "allow": ["catalog"]
     },
     {
       "name": "bench",
@@ -130,6 +143,11 @@
         "reference/decisions.test.mjs"
       ],
       "id": "reference"
+    },
+    {
+      "name": "Ангар и характеристики кораблей",
+      "command": ["node", "--test-reporter=tap", "reference/hangar.test.mjs"],
+      "id": "hangar"
     },
     {
       "name": "Самопроверка анализатора",

@@ -1,0 +1,18 @@
+{
+  "thrustNewtonsPerM3": 108000,
+  "hullHP": 2,
+  "glassHP": 2,
+  "hullKgPerM3": 800,
+  "moduleKgPerM3": {
+    "Engine": 1600,
+    "Weapon": 1400,
+    "Reactor": 2000,
+    "Gravity": 1200,
+    "Warp Drive": 1800,
+    "Battle CPU": 600,
+    "Life Support": 700,
+    "Cargo Bay": 300,
+    "Crew": 350,
+    "Bed": 160
+  }
+}

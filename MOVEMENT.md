@@ -26,6 +26,7 @@ RAYON_NUM_THREADS=6 FLEET_FULLSCREEN=1 FLEET_SECONDS=16 /usr/bin/time -f 'wall=%
 Нужны адаптер WebGPU и localhost или HTTPS. Для сборки используйте версию wasm-bindgen-cli, совпадающую с wasm-bindgen в Cargo.lock.
 
 ```sh
+npm ci
 rustup target add wasm32-unknown-unknown
 cargo install wasm-bindgen-cli --version 0.2.114 --locked
 sh web/build.sh
