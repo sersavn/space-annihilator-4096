@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Performance Dashboard · Space Annihilator 4096</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/style.css">
+<header><b>▲　SPACE ANNIHILATOR <em>4096</em></b><a href="http://127.0.0.1:8000/hangar/" target="_blank" rel="noopener">Ангар ↗</a><a href="http://127.0.0.1:4186/" target="_blank" rel="noopener">Quality Dashboard ↗</a></header>
+<main>
+<div class="row"><h1>Performance Dashboard</h1><select aria-label="Запись сессии" id="sessions"></select><button id="export">Скачать JSON</button></div>
+<div class="row"><strong id="state">Подключение…</strong><span id="mode"></span><time id="time"></time></div>
+<h2>Display FPS · вывод</h2>
+<div id="cards"></div>
+<section><div class="row"><h2>Engine Performance · движок</h2><span>Цель 75 FPS · бюджет 13,33 мс</span></div>
+<div id="capacity"></div>
+<small>Запас вычисляется отдельно для CPU и GPU. Этапы могут перекрываться. GPU показан для кадров с готовым ответом таймера. Ниже приведены средние значения.</small></section>
+<section><div class="row"><h2>Uncapped Benchmark</h2><button id="run">Запустить тест Meridian ↗</button></div>
+<small>Кабина · 1280 × 720 · 60 Гц физики. Тест выполняется в отдельной сцене без ожидания обновления дисплея. Для сравнения оставьте вкладку видимой и остановите другие нагрузки.</small>
+<iframe id="result" title="Результат Uncapped Benchmark" hidden></iframe></section>
+<section><div class="row"><h2>Интервалы вывода</h2><span>Последние 60 секунд · мс</span><label>Среднее</label><label class="gold">p95</label><span>Порог 60 FPS · 16,67 мс</span></div>
+<canvas id="plot"></canvas><p id="hint"></p><p id="pacing"></p>
+<small>Ритм оценён по медиане интервалов браузера. Пропуски приблизительны и зависят от нагрузки. Разброс показывает отклонение от медианы. 0,1% Low доступен после каждой тысячи кадров.</small></section>
+<section><h2>Кадры ниже 60 FPS</h2><p id="dropCount"></p>
+<div class="scroll"><table><thead><tr><th>Время</th><th>Кадр, мс</th><th>FPS</th><th>Оценка</th><th>Режим</th><th>Действия за 1 с до кадра и во время него</th></tr></thead><tbody id="drops"></tbody></table></div>
+<small>Последние 60 превышений. Смещения действий указаны от начала кадра. Совпадение не доказывает причину. На дисплее 60 Гц небольшие отклонения от 16,67 мс возможны из-за синхронизации.</small></section>
+<section>
+<div class="row"><h2>Flight Recorder · F6</h2><select id="clip" aria-label="Эпизод"></select><button id="trace" disabled>Трасса Perfetto ↓</button></div>
+<small>F6 в игре запускает запись. Повторное нажатие сохраняет до трёх последних секунд. Следующий запуск заменит этот снимок. Старые автоматические эпизоды доступны в архиве.</small>
+<div id="incident" hidden>
+<p id="clipStats"></p><p id="finding"></p>
+<div class="row"><label>FPS по интервалам</label><label class="gold">Действия</label><span class="red">Опорный кадр</span><span>Время относительно него, мс</span></div>
+<canvas id="timeline"></canvas><p id="actions" class="gold"></p>
+<div class="scroll"><table><thead><tr><th>Δ мс</th><th>FPS</th><th>Кадр</th><th>CPU</th><th>GPU</th><th>Wasm</th><th>Физика</th><th>Контакты</th><th>Рендер</th><th>JS МиБ</th><th>Вызовы</th><th>Мышь X</th><th>Y</th></tr></thead><tbody id="details"></tbody></table></div>
+<small>Подсказки требуют проверки. Интервал измеряется между началами кадров. Действие после нуля могло произойти уже во время задержки.</small>
+</div></section>
+<section>
+<div class="row"><h2>Пики времени кадра</h2><select id="threshold" aria-label="Порог времени кадра"><option value="25">Более 25 мс</option><option value="50">Более 50 мс</option><option value="0">Все превышения</option></select></div>
+<div id="bins" class="row"></div>
+<div class="scroll"><table><thead><tr><th>Время</th><th>Кадр</th><th>Оценка</th><th>CPU</th><th>GPU</th><th>Рендер</th><th>Wasm</th><th>Физика</th><th>Контакты</th><th>JS, МиБ</th><th>Буферы</th><th>Текстуры</th><th>Шейдеры</th><th>Действие / режим</th></tr></thead><tbody id="spikes"></tbody></table></div>
+<p id="detail"></p>
+<small>Длительности в мс. Подробности для восьми самых медленных кадров каждого пакета, до 60 строк по убыванию. GPU указан только для подтверждённого кадра. Буферы, текстуры и шейдеры — число вызовов WebGL. Действия рядом по времени не доказывают причину.</small>
+</section>
+<div class="pair">
+<section><h2>Затраты и сцена</h2><dl id="costs"></dl><small>CPU и GPU могут работать параллельно. Физика и контакты входят в симуляцию. Прочерк означает отсутствие замера. Короткие операции могут быть ниже разрешения таймера. Структуры мира входят в линейную память WASM. Её размер может сохраняться после выхода из полёта.</small></section>
+<section><h2>События сессии</h2><div class="scroll"><table><thead><tr><th>Время</th><th>Действие</th><th>FPS</th><th>Пик, мс</th></tr></thead><tbody id="events"></tbody></table></div><small>Значения относятся к интервалу события. Совпадение по времени не доказывает причину просадки.</small></section>
+</div>
+<section><h2>3D-мир · время тика и память</h2><p id="worldRun"></p>
+<div class="scroll"><table><thead>
+<tr><th rowspan="2">Корабли</th><th colspan="4">Native · Rayon от 1024 кораблей</th><th colspan="4">WASM · Node.js · один поток</th></tr>
+<tr><th>p50, мс</th><th>p95, мс</th><th>p99, мс</th><th>КиБ</th><th>p50, мс</th><th>p95, мс</th><th>p99, мс</th><th>КиБ</th></tr>
+</thead><tbody id="worlds"></tbody></table></div>
+<small>600 тиков после 120 прогревочных. Команды, движение и снимки. Один профиль Finch без экипажа, геометрии палубы, боевых взаимодействий и графики. Память рассчитана по ёмкости структур и массивов с командами. Служебные расходы аллокатора исключены.</small></section>
+<section><h2>Сравнение версий</h2><p id="baseline"></p><div class="scroll"><table><thead><tr><th>Сценарий CPU</th><th>Медиана</th><th>p95</th><th>Ранее</th><th>Изменение</th></tr></thead><tbody id="bench"></tbody></table></div><p id="env"></p></section>
+<p>F3 · Показатели в игре　 Эфир хранится в памяти　 F4 · Начать запись, ещё раз — сохранить в архив　 1% Low · FPS по среднему времени самого медленного 1% кадров в интервале</p>
+</main><script type="module" src="/app.js"></script></html>

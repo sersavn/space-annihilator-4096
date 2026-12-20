@@ -2,6 +2,10 @@
   "name": "annihilator-engine",
   "private": true,
   "scripts": {
+    "dev": "node tools/performance/start.mjs",
+    "performance:watch": "node tools/performance/server.mjs",
+    "performance:benchmark": "node tools/performance/benchmark.cjs",
+    "performance:meridian": "node tools/performance/meridian.cjs",
     "release": "node quality-kit/release/index.mjs",
     "quality:pack": "node -e \"require('node:fs').mkdirSync('target/quality-package',{recursive:true})\" && npm pack ./tools/quality --pack-destination target/quality-package",
     "quality:open": "node quality-kit/release/dashboard.mjs",

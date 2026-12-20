@@ -18,3 +18,4 @@ node_modules/
 *.heapsnapshot
 /reports/quality/
 /tools/rust-scan/target/
+/reports/performance/

@@ -1,3 +1,4 @@
+import { monitor } from './monitor.js'
 import { bindStick } from '../input/helm.js'
 import init, { Fleet } from 'engine'
 
@@ -14,8 +15,10 @@ function failed(error) {
   console.error(error)
 }
 async function show() {
-  await init()
+  const {memory}=await init()
   const fleet = manual ? await Fleet.manual(canvas) : await Fleet.create(canvas)
+  const meter = monitor(()=>({wasmBytes:memory.buffer.byteLength}))
+  meter.scene(manual?'Finch · 2D':'Флот · 4096')
   const pause = document.querySelector('#pause')
   let paused = false
   const release = manual ? bindHelm(fleet, () => paused || document.hidden) : () => {}
@@ -33,6 +36,7 @@ async function show() {
   pause.onclick = () => {
     release()
     paused = !paused
+    meter.pause(paused?'Пауза':'Продолжить')
     pause.textContent = paused ? 'Продолжить' : 'Пауза'
     if (!paused) fleet.resume()
   }
@@ -43,7 +47,10 @@ async function show() {
   function render() {
     if (!paused && !document.hidden) {
       try {
+        const start = performance.now()
+        meter.frame(start)
         const line = fleet.frame(zoom)
+        meter.add('cpu',performance.now()-start)
         if (line) status.textContent = line
       } catch (error) { return failed(error) }
     }
