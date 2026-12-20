@@ -87,6 +87,17 @@
   ],
   "checks": [
     {
+      "id": "frameMetrics",
+      "name": "Интервалы кадров, пауза и события",
+      "command": ["node", "--test", "tools/performance/metrics.test.mjs"]
+    },
+    {
+      "id": "finchInterior",
+      "name": "Восемь корпусов · палубы и штурвал в Wasm",
+      "command": ["node", "tools/quality/finch-interior.mjs"],
+      "timeout": 600000
+    },
+    {
       "id": "workspace",
       "name": "Зависимости переносимого ядра",
       "command": ["node", "tools/quality/workspace.mjs"],
@@ -244,6 +255,12 @@
   ],
   "rustLayers": [
     {
+      "name": "deck",
+      "match": "^game/crew/deck[.]rs$",
+      "allow": ["coordinates", "clock"],
+      "pure": true
+    },
+    {
       "name": "sortie_tests",
       "match": "^game/ships/sortie_tests[.]rs$",
       "allow": ["sortie"],
@@ -258,7 +275,7 @@
     {
       "name": "interior",
       "match": "^game/crew/interior[.]rs$",
-      "allow": ["entity", "coordinates", "movement", "clock"],
+      "allow": ["entity", "coordinates", "movement", "clock", "deck"],
       "pure": true
     },
     {
@@ -292,9 +309,63 @@
       "pure": true
     },
     {
+      "name": "flight_frame",
+      "match": "^game/ships/flight_frame[.]rs$",
+      "allow": ["coordinates", "movement", "interior", "deck"],
+      "pure": true
+    },
+    {
+      "name": "blueprint",
+      "match": "^game/ships/blueprint[.]rs$",
+      "allow": ["coordinates", "entity", "movement", "interior", "deck"],
+      "pure": true
+    },
+    {
+      "name": "formation",
+      "match": "^game/ships/formation[.]rs$",
+      "allow": ["world3d", "coordinates"],
+      "pure": true
+    },
+    {
+      "name": "participants",
+      "match": "^game/ships/participants[.]rs$",
+      "allow": ["deck","interior","coordinates","entity"],
+      "pure": true
+    },
+    {
+      "name": "world3d",
+      "match": "^game/ships/world3d[.]rs$",
+      "allow": ["blueprint", "interior", "participants", "fleet", "movement", "coordinates", "clock"],
+      "pure": true
+    },
+    {
+      "name": "world3d_tests",
+      "match": "^game/ships/world3d_tests[.]rs$",
+      "allow": ["world3d", "sortie", "coordinates", "movement", "interior", "deck", "blueprint"],
+      "pure": true
+    },
+    {
+      "name": "convoy_tests",
+      "match": "^game/ships/convoy_tests[.]rs$",
+      "allow": ["convoy", "sortie", "maneuvers"],
+      "pure": true
+    },
+    {
+      "name": "maneuvers",
+      "match": "^game/ships/maneuvers[.]rs$",
+      "allow": ["movement"],
+      "pure": true
+    },
+    {
+      "name": "convoy",
+      "match": "^game/ships/convoy[.]rs$",
+      "allow": ["world3d", "coordinates", "interior", "maneuvers", "clock","movement"],
+      "pure": true
+    },
+    {
       "name": "sortie",
       "match": "^game/ships/sortie[.]rs$",
-      "allow": ["clock", "movement", "coordinates", "interior"],
+      "allow": ["clock", "movement", "coordinates", "interior", "deck", "flight_frame", "world3d","convoy"],
       "pure": true
     },
     {
@@ -330,7 +401,7 @@
     {
       "name": "api",
       "match": "^engine/platform/lib[.]rs$",
-      "allow": ["game", "world", "sortie", "flight", "player"],
+      "allow": ["game", "world", "sortie", "flight", "player", "formation"],
       "pure": false
     },
     {
@@ -366,7 +437,7 @@
     {
       "name": "fleet",
       "match": "^game/ships/fleet[.]rs$",
-      "allow": ["world", "sortie", "coordinates", "movement"],
+      "allow": ["world", "coordinates", "movement", "clock"],
       "pure": true
     },
     {

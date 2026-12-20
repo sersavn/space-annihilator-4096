@@ -1,3 +1,4 @@
+import {worldMeasurements} from "./performance.mjs";
 import { inputFiles } from "./watch/inputs.mjs";
 import { record } from "./change/impact.mjs";
 import {execute} from "./execute.mjs";
@@ -37,7 +38,7 @@ export function collect(mode,dir,affected,analysis){
   save("architecture","npm run check:architecture",!analysis.issues.length,log);
   const ownership=analysis.issues.filter(i=>["exposed","syntax","missing-owner"].includes(i.rule));
   save("isolation","Проверка платформенных API",!analysis.issues.some(i=>["host-api","nondeterministic","syntax","unclassified"].includes(i.rule)),log);
-  save("ownership","World, Flight, Crew, Interior, Sortie, Body, Inertia · видимость полей",!ownership.length,log);
+  save("ownership","World, World3d, Blueprint, Flight, Crew, Interior, Sortie, Body, Inertia · видимость полей",!ownership.length,log);
   const rank=c=>c.command.some(arg=>affected.includes(arg)) || c.id==="rust" && affected.some(f=>f.endsWith(".rs"));
   for(const {id,command,timeout=120000} of [...config.checks].sort((a,b)=>Number(rank(b))-Number(rank(a)))){
     if(mode==="fast" && ["performance","ships","wasm","websafe","helmParity"].includes(id)) continue;
@@ -46,10 +47,14 @@ export function collect(mode,dir,affected,analysis){
     const tap=["analysis","reference","dashboard","hangar"].includes(id);
     const tests=id==="rust"?readRust(output):tap?readTap(output):[];
     const valid=!(tap||id==="rust") || tests.length && tests.every(t=>t.status==="pass");
+    const worlds=worldMeasurements(output);
+    const complete=!["performance","finchInterior"].includes(id) || (
+      worlds.map(w=>w.ships).join() === "2,16,64,256,1024,4096" &&
+      worlds.every(w=>w.bytes>0 && w.median>=0 && w.p95>=w.median && w.p99>=w.p95 && Number.isFinite(w.p99)));
     const measured=id!=="performance" || (
       /^movement (\d+) ([\d.]+) ([\d.]+) ([\d.]+) (\d+)$/m.test(output) &&
       /^helm manual [\d.]+ [\d.]+$/m.test(output) && /^helm pilot [\d.]+ [\d.]+$/m.test(output));
-    save(id,command.join(" "),ok && valid && measured,output,tests,Date.now()-start);
+    save(id,command.join(" "),ok && valid && measured && complete,output,tests,Date.now()-start);
   }
   return runs;
 }

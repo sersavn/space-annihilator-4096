@@ -1,6 +1,12 @@
 import {readFileSync} from "node:fs";
 import {cpus,availableParallelism} from "node:os";
 export const environment=()=>[process.platform,process.arch,cpus()[0]?.model,availableParallelism()].join(" · ");
+export function worldMeasurements(log){
+  return [...log.matchAll(/^world3d (\d+) ([\d.e+-]+) ([\d.e+-]+) ([\d.e+-]+) (\d+)$/gm)].map(match=>{
+    const [ships,median,p95,p99,bytes]=match.slice(1).map(Number);
+    return {ships,median,p95,p99,bytes};
+  });
+}
 export function performanceHistory(history,root){
   return history.filter(h=>h.mode==="full").slice(-30).reverse().map(h=>{
     const row={time:h.time,signature:h.signature,environment:h.environment,items:[]};
@@ -13,7 +19,13 @@ export function performanceHistory(history,root){
       const [threads,median,p95,max,over]=m.slice(1).map(Number);
       const helm=[...log.matchAll(/^helm (manual|pilot) ([\d.]+) ([\d.]+)$/gm)].map(([,mode,median,p95])=>
         ({mode,medianNs:Number(median),p95Ns:Number(p95)}));
-      row.items.push({scenario:"movement",threads,median,p95,max,over,helm,status:h.performanceStatus});
+      let deck=[],wasm=[];
+      try{
+        const profile=readFileSync(root+"/"+h.logs+"/finchInterior.txt","utf8");
+        wasm=worldMeasurements(profile);
+        deck=[...profile.matchAll(/^deck (\S+) ([\d.]+) ([\d.]+)$/gm)].map(([,name,m,p])=>({name,median:Number(m),p95:Number(p)}));
+      }catch(error){if(error.code!=="ENOENT")throw error;}
+      row.items.push({deck,worlds:{native:worldMeasurements(log),wasm},scenario:"movement",threads,median,p95,max,over,helm,status:h.performanceStatus});
     }
     return row;
   });
