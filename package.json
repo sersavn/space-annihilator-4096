@@ -1,0 +1,13 @@
+{
+  "name": "annihilator-engine",
+  "private": true,
+  "scripts": {
+    "quality": "node quality-kit/run.mjs",
+    "check:architecture": "node quality-kit/run.mjs --architecture",
+    "typecheck": "node node_modules/typescript/bin/tsc -p tsconfig.json",
+    "lint": "npm run check:architecture && npm run typecheck",
+    "check:ships": "node ship-design/compare.mjs && node ship-design/probe.mjs",
+    "test": "node --test reference/*.test.mjs quality-kit/*.test.mjs"
+  },
+  "devDependencies": { "typescript": "5.9.3" }
+}

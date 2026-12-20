@@ -1,0 +1,17 @@
+{
+  "name": "Annihilator Engine",
+  "roots": ["reference", "ship-design"],
+  "layers": [
+    {"name":"tests", "match":"\\.test\\.", "allow":["simulation","telemetry","bench"]},
+    {"name":"bench", "match":"^(ship-design/|reference/benchmark\\.)", "allow":["simulation","telemetry"]},
+    {"name":"telemetry", "match":"^reference/recorder\\.", "allow":[]},
+    {"name":"simulation", "match":"^reference/", "allow":[], "pure":true}
+  ],
+  "limits": { "fileLines":300, "functionLines":50, "dependencies":8 },
+  "checks": [
+    {"name":"Типы и линтинг", "command":["node","node_modules/typescript/bin/tsc","-p","tsconfig.json"]},
+    {"name":"Решения и повторы", "command":["node","reference/decisions.test.mjs"]},
+    {"name":"Самопроверка анализатора", "command":["node","--test","quality-kit/analysis.test.mjs"]}
+  ],
+  "gaps":["Сетевые сценарии и передача управления пока описаны только в документации.","Тест повтора проверяет события решений, а не полное состояние мира.","Строгие типы проверяются в decisions.mjs и recorder.mjs. Скрипты экспериментов и тесты проходят только архитектурный анализ."]
+}

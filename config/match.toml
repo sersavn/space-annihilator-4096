@@ -1,0 +1,27 @@
+# Проект формата. Общие правила задаёт владелец матча до старта.
+[simulation]
+ships = 4096
+world_size_km = 50
+tick_rate_hz = 60
+seed = 42
+
+[control]
+max_players = 4096 # 0 для чистого AI, не больше ships
+vacant_ship = "ai"
+disconnect = "ai"
+
+# Профиль первого замера движения. Мультиплеер проверяется отдельно.
+[features]
+movement = true
+targeting = false
+weapons = false
+projectiles = false
+voxel_damage = false
+collisions = false
+fragmentation = false
+crew = false
+
+[profiling]
+telemetry = true
+recording = false
+benchmark = true

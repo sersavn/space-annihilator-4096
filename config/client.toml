@@ -1,0 +1,9 @@
+# Проект формата. Настройки конкретного наблюдателя.
+[graphics]
+enabled = true
+render_scale = 1.0
+
+[graphics.particles]
+enabled = true
+max_visible = 20000
+emission_scale = 1.0

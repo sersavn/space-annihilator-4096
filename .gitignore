@@ -1,0 +1,19 @@
+# Local outputs only. Keep scenarios, lockfiles and curated evidence visible.
+node_modules/
+/dist/
+/target/
+/coverage/
+/playwright-report/
+/test-results/
+/runs/
+.env
+.env.*
+!.env.example
+!.env.*.example
+/.aws/
+/.codex/auth.json
+*.log
+*.cpuprofile
+*.heapprofile
+*.heapsnapshot
+/reports/quality/

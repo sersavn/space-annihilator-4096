@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "strict": true, "noEmit": true, "allowJs": true, "checkJs": true,
+    "target": "ES2022", "module": "NodeNext", "types": [],
+    "noUnusedLocals": true, "noUnusedParameters": true, "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true, "allowUnreachableCode": false
+  },
+  "include": ["reference/decisions.mjs","reference/recorder.mjs"]
+}
