@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { files, profile, surface, localCell } from '../game/ships/catalog.mjs'
+import { files, profile, cabin, surface, localCell } from '../game/ships/catalog.mjs'
 
 const json = path => JSON.parse(readFileSync(new URL('../'+path, import.meta.url),'utf8'))
 const spec = json('game/ships/properties.json')
@@ -64,5 +64,19 @@ test('all eight hulls roll around their mass centre', () => {
       moment[2] += kg*z
     }
     assert.ok(Math.hypot(...moment)/ship.mass < 1e-9,ship.name)
+  }
+})
+
+test('all eight helms use the blueprint spawn relative to the mass centre', () => {
+  for (const file of files) {
+    const data = json('assets/ships/'+file+'.json')
+    const ship = profile(data,spec)
+    const { seats, helm } = cabin(ship)
+    assert.equal(seats.length, 3 * data.seats.length)
+    assert.equal(helm, ({ M:1, meridian:3 })[file] ?? 0)
+    for (let i=0; i<3; i++) {
+      const coordinate = seats[3*helm+i] + ship.centerOfMass[i]
+      assert.ok(Math.abs(coordinate * 2 - data.start[i]) < 1e-10)
+    }
   }
 })

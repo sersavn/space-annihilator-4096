@@ -1,6 +1,6 @@
 import { steering } from '../input/steering.js'
 import init, { Sortie } from 'engine'
-import { files, profile } from '../../../game/ships/catalog.mjs'
+import { files, profile, cabin } from '../../../game/ships/catalog.mjs'
 import { thumbnail } from '../../presentation/rendering/model.js'
 import { viewer } from '../../presentation/rendering/view.js'
 
@@ -71,7 +71,8 @@ function toggle() {
     choose(ship)
   } else {
     if (!el('level').hidden) inspect(false)
-    flight = Sortie.launch(ship.mass,ship.thrust)
+    const { seats, helm } = cabin(ship)
+    flight = Sortie.with_seats(ship.mass,ship.thrust,seats,helm)
     el('mode').textContent = 'Пробный полёт'
     stats([['Скорость',''],['Задано',''],['Крен',''],['X',''],['Y',''],['Z','']])
     last = performance.now()

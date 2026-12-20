@@ -61,6 +61,21 @@ impl Sortie {
     pub fn launch(mass: f64, thrust: f64) -> Result<Self, String> {
         super::sortie::Sortie::launch(mass, thrust).map(Self)
     }
+    pub fn with_seats(
+        mass: f64,
+        thrust: f64,
+        coordinates: &[f64],
+        helm: usize,
+    ) -> Result<Self, String> {
+        let (seats, extra) = coordinates.as_chunks::<3>();
+        if !extra.is_empty() {
+            return Err("Expected seat triples".into());
+        }
+        super::sortie::Sortie::with_seats(mass, thrust, seats, helm).map(Self)
+    }
+    pub fn anchor(&self) -> Vec<f64> {
+        self.0.anchor().0.to_array().to_vec()
+    }
     pub fn steer(&mut self, right: f64, up: f64) {
         self.0.steer(right, up);
     }

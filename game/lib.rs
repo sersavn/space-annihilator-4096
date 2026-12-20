@@ -6,6 +6,8 @@ mod crew;
 pub mod fleet;
 #[path = "ships/flight.rs"]
 pub mod flight;
+#[path = "crew/interior.rs"]
+pub mod interior;
 pub mod scene;
 #[path = "ships/simulation.rs"]
 pub mod simulation;
@@ -14,3 +16,7 @@ pub mod sortie;
 
 pub use crew::{Authority, Pilot};
 pub use flight::{Command, Controls};
+
+#[cfg(test)]
+#[path = "crew/interior_tests.rs"]
+mod interior_tests;

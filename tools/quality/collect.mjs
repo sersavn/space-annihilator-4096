@@ -19,7 +19,7 @@ export function fingerprint(map) {
 export const suites=["architecture","isolation","ownership","report",...config.checks.map(c=>c.id)];
 export function readRust(log){
   return [...log.matchAll(/^test (.+?) \.\.\. (ok|FAILED|ignored)\b/gm)].map(([,name,result])=>
-    ({name,status:result==="ok"?"pass":result==="FAILED"?"fail":"skip"}));
+    ({name:name.replace(/ \(line \d+\) - compile fail$/, " - compile fail"),status:result==="ok"?"pass":result==="FAILED"?"fail":"skip"}));
 }
 
 export function collect(mode,dir,affected,analysis){
@@ -37,7 +37,7 @@ export function collect(mode,dir,affected,analysis){
   save("architecture","npm run check:architecture",!analysis.issues.length,log);
   const ownership=analysis.issues.filter(i=>["exposed","syntax","missing-owner"].includes(i.rule));
   save("isolation","Проверка платформенных API",!analysis.issues.some(i=>["host-api","nondeterministic","syntax","unclassified"].includes(i.rule)),log);
-  save("ownership","World, Flight, Crew, Sortie, Body, Inertia · видимость полей",!ownership.length,log);
+  save("ownership","World, Flight, Crew, Interior, Sortie, Body, Inertia · видимость полей",!ownership.length,log);
   const rank=c=>c.command.some(arg=>affected.includes(arg)) || c.id==="rust" && affected.some(f=>f.endsWith(".rs"));
   for(const {id,command,timeout=120000} of [...config.checks].sort((a,b)=>Number(rank(b))-Number(rank(a)))){
     if(mode==="fast" && ["performance","ships","wasm","websafe","helmParity"].includes(id)) continue;

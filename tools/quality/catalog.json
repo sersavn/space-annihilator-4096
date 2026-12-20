@@ -50,5 +50,12 @@
   {"id":"CFG-11","area":"contracts","title":"Локальное смещение и мировая позиция различаются типами при расчёте положения кресла","suite":"rust","test":"movement::attachment_rotates_around_translated_centre","weight":5,"priority":8,"level":4},
   {"id":"CFG-12","area":"contracts","title":"Неполный ввод флота отклоняется до изменения первого корабля","suite":"rust","test":"fleet::incomplete_tick_leaves_every_body_untouched","weight":4,"priority":8,"level":3},
   {"id":"DET-09","area":"determinism","title":"4 096 независимых 3D-тел дают одинаковые состояния после 60 шагов на одном и четырёх потоках","suite":"rust","test":"fleet::independent_bodies_match_parallel_ticks","weight":7,"priority":9,"level":2},
+  {"id":"STA-07","area":"state","title":"Поля владельца мест и позиций экипажа Interior закрыты","suite":"ownership","weight":5,"priority":8,"level":4},
+  {"id":"STA-08","area":"state","title":"Занятое кресло и повторная посадка отклоняются до изменения экипажа","suite":"rust","test":"interior::exclusive_seats_and_helm","weight":6,"priority":9,"level":3},
+  {"id":"CFG-13","area":"contracts","title":"Компилятор запрещает подмену типа идентификатора","suite":"rust","test":"engine/core/entity/entity.rs - entity::Id - compile fail","weight":5,"priority":8,"level":5},
+  {"id":"CFG-14","area":"contracts","title":"Компилятор запрещает соединять преобразования с несовместимыми системами координат","suite":"rust","test":"engine/simulation/coordinates/coordinates.rs - coordinates::Transform - compile fail","weight":5,"priority":9,"level":5},
+  {"id":"CFG-15","area":"contracts","title":"Все восемь точек старта совпадают с креслом относительно центра масс","suite":"hangar","test":"all eight helms use the blueprint spawn relative to the mass centre","weight":5,"priority":8,"level":2},
+  {"id":"CFG-16","area":"contracts","title":"Выход из кресла и пассажирский режим исключают управление кораблём при 15–144 FPS","suite":"rust","test":"interior_tests::deck_input_never_steers_or_burns","weight":7,"priority":9,"level":2},
+  {"id":"CFG-17","area":"contracts","title":"Поза камеры сохраняется относительно палубы при движении и вращении корабля","suite":"rust","test":"interior_tests::camera_follows_ship_without_deck_drift","weight":6,"priority":9,"level":2},
   {"id":"REV-01","area":"manual","title":"Независимое ревью текущей версии","manual":"Сверить влияние изменений с результатами тестов и сохранить решение в feedback.json.","weight":6,"priority":8,"level":1}
 ]

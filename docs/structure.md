@@ -6,14 +6,14 @@
 
 | Каталог | Сейчас | Для следующих этапов |
 | --- | --- | --- |
-| [engine/core](../engine/core/) | `time` считает тики, `diagnostics` собирает телеметрию | `entity`, `jobs`, `memory`, `events` |
+| [engine/core](../engine/core/) | `entity` задаёт типизированные идентификаторы, `time` считает тики, `diagnostics` собирает телеметрию | `jobs`, `memory`, `events` |
 | [engine/simulation](../engine/simulation/) | `coordinates` задаёт типы координат, `physics` отвечает за инерцию, `movement` за шаг движения и позу | `collision`, `spatial` |
 | [engine/presentation](../engine/presentation/) | `rendering` содержит wgpu, шейдер и Three.js, `lighting` задаёт свет в ангаре, `camera` отвечает за ракурс | `animation`, `audio`, `vfx` |
 | [engine/platform](../engine/platform/) | `native` запускает окно, `browser` связывает интерфейс и Wasm, `input` обрабатывает мышь и клавиши | `networking` |
 
 ## Игра и проверка
 
-- [game/ships](../game/ships/) содержит каталог, модели движения и шаг флота. [game/crew](../game/crew/) управляет передачей штурвала. Выбор сценария находится в [game/scene.rs](../game/scene.rs). Профили встроены из [game/config](../game/config/), чтобы симуляцию можно было переносить отдельно.
+- [game/ships](../game/ships/) содержит каталог, модели движения и шаг флота. [game/crew](../game/crew/) управляет передачей штурвала в плоском Finch и хранит места экипажа в трёхмерном полёте. Выбор сценария находится в [game/scene.rs](../game/scene.rs). Профили встроены из [game/config](../game/config/), чтобы симуляцию можно было переносить отдельно.
 - В `game/combat`, `game/weapons`, `game/projectiles`, `game/damage` и `game/ai` будут игровые правила соответствующих систем. Файлы `.gitkeep` сохраняют пустые каталоги в Git. При добавлении первого модуля их можно удалить.
 - [assets](../assets/) хранит чертежи. [web](../web/) содержит страницы, стили и сборку для браузера.
 - [scenarios](../scenarios/) содержит воспроизведение полёта Finch, [reference](../reference/) хранит эталонные данные и проверки.

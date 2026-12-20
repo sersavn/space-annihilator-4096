@@ -244,6 +244,30 @@
   ],
   "rustLayers": [
     {
+      "name": "sortie_tests",
+      "match": "^game/ships/sortie_tests[.]rs$",
+      "allow": ["sortie"],
+      "pure": true
+    },
+    {
+      "name": "entity",
+      "match": "^engine/core/entity/entity[.]rs$",
+      "allow": [],
+      "pure": true
+    },
+    {
+      "name": "interior",
+      "match": "^game/crew/interior[.]rs$",
+      "allow": ["entity", "coordinates", "movement", "clock"],
+      "pure": true
+    },
+    {
+      "name": "interior_tests",
+      "match": "^game/crew/interior_tests[.]rs$",
+      "allow": ["coordinates", "interior", "sortie"],
+      "pure": true
+    },
+    {
       "name": "world",
       "match": "^game/ships/simulation[.]rs$",
       "allow": ["clock"],
@@ -270,7 +294,7 @@
     {
       "name": "sortie",
       "match": "^game/ships/sortie[.]rs$",
-      "allow": ["clock", "movement"],
+      "allow": ["clock", "movement", "coordinates", "interior"],
       "pure": true
     },
     {
@@ -336,7 +360,7 @@
     {
       "name": "core",
       "match": "^engine/lib[.]rs$",
-      "allow": ["movement", "clock", "coordinates"],
+      "allow": ["movement", "clock", "coordinates", "entity"],
       "pure": true
     },
     {

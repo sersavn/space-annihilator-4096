@@ -52,3 +52,12 @@ export function surface({ parts, bounds }, top, emit) {
     }
   }
 }
+
+// Seat anchors are already fractional blueprint positions, unlike cell corners.
+export function cabin({ data, centerOfMass }) {
+  const anchors = data.seats ?? [data.start]
+  const helm = anchors.findIndex(p => p.slice(0,3).every((v,i) => v === data.start[i]))
+  if (helm < 0) throw Error('Стартовое кресло отсутствует в чертеже')
+  const seats = anchors.flatMap(p => p.slice(0,3).map((v,i) => v / 2 - centerOfMass[i]))
+  return { seats, helm }
+}
